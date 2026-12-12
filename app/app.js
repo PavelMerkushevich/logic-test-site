@@ -98,7 +98,7 @@
       uniqueCorrect, totalQuestions: DATA.ALL_QUESTIONS.length, testPct,
       cardsMastered, totalCards: DATA.EXAM_CARDS.length, cardsPct,
       mistakeCount, readiness,
-      projectedGrade: readiness >= 92 ? 10 : readiness >= 80 ? 9 : readiness >= 68 ? 8 : readiness >= 55 ? 7 : readiness >= 40 ? 6 : readiness >= 25 ? 5 : 4
+      projectedGrade: readiness === 0 ? 0 : calcBelarusGrade(readiness)
     };
   }
 
