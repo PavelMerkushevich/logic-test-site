@@ -716,7 +716,7 @@
                       Твой ответ: <strong>${item.chosen !== undefined ? item.q.options[item.chosen] : 'Не дан'}</strong>
                     </div>
                     <div style="font-size: 13px; color: var(--success); margin-bottom: 6px;">
-                      Правильный ответ: <strong>${item.q.options[item.q.answer]}</strong>
+                      Правильный ответ: <strong>${Array.isArray(item.q.acceptedAnswers) ? item.q.acceptedAnswers.map(i => item.q.options[i]).join(' / ') : item.q.options[item.q.answer]}</strong>
                     </div>
                     <div style="font-size: 13px; color: var(--ink-secondary);">${item.q.explain}</div>
                   </div>
@@ -898,7 +898,7 @@
                     <button class="btn btn-sm" data-remove-mistake="${q.id}">Убрать</button>
                   </div>
                   <div style="font-weight: 700; margin-bottom: 4px;">${q.q}</div>
-                  <div style="font-size: 13px; color: var(--success); margin-bottom: 4px;">Правильный ответ: <strong>${q.options[q.answer]}</strong></div>
+                  <div style="font-size: 13px; color: var(--success); margin-bottom: 4px;">Правильный ответ: <strong>${Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers.map(i => q.options[i]).join(' / ') : q.options[q.answer]}</strong></div>
                   <div style="font-size: 13px; color: var(--ink-secondary);">${q.explain}</div>
                 </div>
               `).join('')}
