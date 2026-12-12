@@ -157,6 +157,8 @@
       mb.textContent = st.mistakeCount;
       mb.style.display = st.mistakeCount > 0 ? 'inline-flex' : 'none';
     }
+    const bdot = document.getElementById('bnavMistakesDot');
+    if (bdot) bdot.style.display = st.mistakeCount > 0 ? 'block' : 'none';
     if (cb) cb.textContent = `${st.cardsMastered}/${st.totalCards}`;
     if (sr) sr.textContent = `${st.readiness}%`;
     if (sb) sb.style.width = `${st.readiness}%`;
@@ -166,6 +168,7 @@
   function closeMobileMenu() {
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebarOverlay').classList.remove('open');
+    document.body.classList.remove('no-scroll');
   }
 
   function navigate(viewId, param) {
@@ -173,6 +176,7 @@
     ui.view = viewId;
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === viewId));
+    document.querySelectorAll('.bnav-item').forEach(b => b.classList.toggle('active', b.dataset.bnav === viewId));
     const target = document.getElementById(`view-${viewId}`);
     if (target) target.classList.add('active');
     closeMobileMenu();
@@ -203,33 +207,42 @@
     const disp = document.getElementById('pomoDisplay');
     const lbl = document.getElementById('pomoModeLabel');
     const btn = document.getElementById('pomoToggleBtn');
+    const mob = document.getElementById('mobilePomoBtn');
     if (disp) disp.textContent = `${m}:${s}`;
     if (lbl) lbl.textContent = pomo.isWork ? 'Фокус · 25 мин' : 'Перерыв · 5 мин';
     if (btn) btn.textContent = pomo.running ? 'Пауза' : 'Старт';
+    if (mob) {
+      mob.textContent = `${pomo.running ? '⏸' : '⏱'} ${m}:${s}`;
+      mob.classList.toggle('running', pomo.running);
+    }
+  }
+
+  function togglePomo() {
+    if (pomo.running) {
+      clearInterval(pomo.timerId);
+      pomo.running = false;
+    } else {
+      pomo.running = true;
+      pomo.timerId = setInterval(() => {
+        pomo.seconds--;
+        if (pomo.seconds <= 0) {
+          clearInterval(pomo.timerId);
+          pomo.running = false;
+          pomo.isWork = !pomo.isWork;
+          pomo.seconds = (pomo.isWork ? 25 : 5) * 60;
+          toast(pomo.isWork ? 'Перерыв окончен — возвращаемся к логике!' : 'Отличная сессия! 5 минут отдыха без телефона.');
+        }
+        renderPomo();
+      }, 1000);
+    }
+    renderPomo();
   }
 
   function initPomodoro() {
     renderPomo();
-    document.getElementById('pomoToggleBtn').onclick = () => {
-      if (pomo.running) {
-        clearInterval(pomo.timerId);
-        pomo.running = false;
-      } else {
-        pomo.running = true;
-        pomo.timerId = setInterval(() => {
-          pomo.seconds--;
-          if (pomo.seconds <= 0) {
-            clearInterval(pomo.timerId);
-            pomo.running = false;
-            pomo.isWork = !pomo.isWork;
-            pomo.seconds = (pomo.isWork ? 25 : 5) * 60;
-            toast(pomo.isWork ? 'Перерыв окончен — возвращаемся к логике!' : 'Отличная сессия! 5 минут отдыха без телефона.');
-          }
-          renderPomo();
-        }, 1000);
-      }
-      renderPomo();
-    };
+    document.getElementById('pomoToggleBtn').onclick = togglePomo;
+    const mobPomo = document.getElementById('mobilePomoBtn');
+    if (mobPomo) mobPomo.onclick = togglePomo;
     document.getElementById('pomoResetBtn').onclick = () => {
       clearInterval(pomo.timerId);
       pomo.running = false;
@@ -258,7 +271,7 @@
             <p class="page-subtitle">
               Внутри — все <strong>3 подлинных варианта с фото (75 вопр.)</strong>, все <strong>8 тестов ЭУМК (120 вопр.)</strong>, <strong>30 вопросов-ловушек</strong>, <strong>5 интерактивных лабораторий</strong> и <strong>28 билетов к зачету</strong>.
             </p>
-            <div class="row" style="margin-top: 16px;">
+            <div class="row hero-actions" style="margin-top: 16px;">
               <button class="btn btn-primary" data-go="plan">Открыть план на 3 дня →</button>
               <button class="btn btn-soft" data-go="tests" data-param="generator">⚡ Симулятор зачета (25 вопр.)</button>
               <button class="btn" data-go="theory" data-param="traps">Топ-15 ловушек Варич</button>
@@ -415,7 +428,7 @@
                         </div>
                         <div class="plan-task-meta">${t.desc}</div>
                       </div>
-                      <button class="btn btn-sm btn-soft" data-plan-go="${t.actionView}" data-plan-param="${t.actionParam || ''}">${t.actionLabel} →</button>
+                      <button class="btn btn-sm btn-soft plan-task-action" data-plan-go="${t.actionView}" data-plan-param="${t.actionParam || ''}">${t.actionLabel} →</button>
                     </div>
                   `;
                 }).join('')}
@@ -787,10 +800,10 @@
             </div>
           ` : ''}
 
-          <div class="row" style="justify-content: space-between; margin-top: 22px;">
+          <div class="quiz-nav-bar">
             <button class="btn btn-sm" id="quizPrevBtn" ${qz.idx === 0 ? 'disabled' : ''}>← Назад</button>
-            <div class="row">
-              <span style="font-size: 11.5px; color: var(--ink-muted);" class="mono">Клавиши: 1–${q.options.length}, Enter</span>
+            <div class="row" style="justify-content: flex-end; flex: 1;">
+              <span style="font-size: 11.5px; color: var(--ink-muted);" class="mono keyboard-hint">Клавиши: 1–${q.options.length}, Enter</span>
               ${qz.idx < qz.questions.length - 1
                 ? `<button class="btn btn-primary btn-sm" id="quizNextBtn">Дальше →</button>`
                 : `<button class="btn btn-success btn-sm" id="quizFinishBtn">Завершить и проверить ✓</button>`
@@ -818,6 +831,8 @@
     if (prev) prev.onclick = () => { qz.idx--; renderTests(); };
     if (next) next.onclick = () => { qz.idx++; renderTests(); };
     if (fin) fin.onclick = () => finishQuiz();
+    const curDot = el.querySelector('.quiz-dot.current');
+    if (curDot) curDot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }
 
   function selectQuizOption(optIdx) {
@@ -1090,14 +1105,16 @@
               </div>
             </div>
 
-            <div class="row" style="justify-content: space-between; margin-top: 16px;">
-              <button class="btn btn-sm" id="cardPrevBtn">← Предыдущий</button>
-              <div class="row">
+            <div class="flashcard-controls">
+              <div class="flashcard-nav-group row">
+                <button class="btn btn-sm" id="cardPrevBtn">← Предыдущий</button>
+                <button class="btn btn-sm" id="cardNextBtn">Следующий →</button>
+              </div>
+              <div class="flashcard-rate-group">
                 <button class="btn btn-sm btn-danger" data-rate-card="hard">Не знаю</button>
                 <button class="btn btn-sm" style="background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border);" data-rate-card="review">Повторить</button>
                 <button class="btn btn-sm btn-success" data-rate-card="mastered">Знаю на 10 ✓</button>
               </div>
-              <button class="btn btn-sm" id="cardNextBtn">Следующий →</button>
             </div>
           </div>
         `}
@@ -1122,7 +1139,22 @@
       renderCards();
     });
     const fc = el.querySelector('#activeFlashcard');
-    if (fc) fc.onclick = () => { ui.cardFlipped = !ui.cardFlipped; renderCards(); };
+    if (fc) {
+      fc.onclick = () => { ui.cardFlipped = !ui.cardFlipped; renderCards(); };
+      let touchX = 0;
+      fc.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
+      fc.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 55 && filtered.length > 1) {
+          e.preventDefault();
+          ui.cardIdx = dx < 0
+            ? (ui.cardIdx + 1) % filtered.length
+            : (ui.cardIdx - 1 + filtered.length) % filtered.length;
+          ui.cardFlipped = false;
+          renderCards();
+        }
+      });
+    }
     const cp = el.querySelector('#cardPrevBtn'), cn = el.querySelector('#cardNextBtn');
     if (cp) cp.onclick = () => { ui.cardIdx = (ui.cardIdx - 1 + filtered.length) % filtered.length; ui.cardFlipped = false; renderCards(); };
     if (cn) cn.onclick = () => { ui.cardIdx = (ui.cardIdx + 1) % filtered.length; ui.cardFlipped = false; renderCards(); };
@@ -1272,11 +1304,22 @@
       };
     });
 
+    document.querySelectorAll('.bnav-item').forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.bnav === 'tests' && ui.view === 'tests' && ui.quiz) {
+          stopQuizTimer();
+          ui.quiz = null;
+        }
+        navigate(btn.dataset.bnav);
+      };
+    });
+
     document.getElementById('themeToggleBtn').onclick = toggleTheme;
     document.getElementById('mobileThemeBtn').onclick = toggleTheme;
     document.getElementById('mobileMenuBtn').onclick = () => {
-      document.getElementById('sidebar').classList.toggle('open');
+      const open = document.getElementById('sidebar').classList.toggle('open');
       document.getElementById('sidebarOverlay').classList.toggle('open');
+      document.body.classList.toggle('no-scroll', open);
     };
     document.getElementById('sidebarOverlay').onclick = closeMobileMenu;
 

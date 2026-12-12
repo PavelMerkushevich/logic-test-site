@@ -2,7 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#3730A3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Логика на максимум за 3 дня — Подготовка к зачету (ЭУМК В.Н. Варич, БрГТУ)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,9 +20,12 @@
       </button>
       <div class="mobile-brand">
         <span class="brand-mark">∀</span>
-        <span>Логика · 3 дня</span>
+        <span>Логика · 10/10</span>
       </div>
-      <button class="icon-btn" id="mobileThemeBtn" aria-label="Сменить тему">☾</button>
+      <div class="mobile-header-right">
+        <button class="mobile-pomo-pill mono" id="mobilePomoBtn" title="Старт/пауза Помодоро">⏱ 25:00</button>
+        <button class="icon-btn" id="mobileThemeBtn" aria-label="Сменить тему">☾</button>
+      </div>
     </header>
 
     <!-- Sidebar Overlay -->
@@ -124,6 +129,31 @@
       <section class="view" id="view-cards"></section>
       <section class="view" id="view-practice"></section>
     </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Быстрая навигация">
+      <button class="bnav-item active" data-bnav="dashboard">
+        <span class="bnav-icon">◈</span>
+        <span class="bnav-label">Обзор</span>
+      </button>
+      <button class="bnav-item" data-bnav="plan">
+        <span class="bnav-icon">⚡</span>
+        <span class="bnav-label">План</span>
+      </button>
+      <button class="bnav-item" data-bnav="tests">
+        <span class="bnav-icon">✓</span>
+        <span class="bnav-label">Тесты</span>
+        <span class="bnav-dot" id="bnavMistakesDot" style="display:none"></span>
+      </button>
+      <button class="bnav-item" data-bnav="labs">
+        <span class="bnav-icon">⬡</span>
+        <span class="bnav-label">Лабы</span>
+      </button>
+      <button class="bnav-item" data-bnav="cards">
+        <span class="bnav-icon">❐</span>
+        <span class="bnav-label">Билеты</span>
+      </button>
+    </nav>
   </div>
 
   <!-- Toast container -->

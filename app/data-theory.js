@@ -121,14 +121,14 @@ window.LOGIC_DATA.LECTURES = [
       <p><strong>Знаки</strong>: индексы (дым → огонь), образы (карта, чертеж), <strong>символы</strong> (нет сходства с объектом — именно их изучает логика). Разделы <strong>семиотики</strong>: <em>синтаксис</em> (правила соединения знаков), <em>семантика</em> (значение), <em>прагматика</em> (коммуникация).</p>
       <p>Символы логики предикатов: <span class="formula">∀</span> общность («все, всякий»), <span class="formula">∃</span> существование («существует, некоторые»), <span class="formula">∧</span> конъюнкция («и»), <span class="formula">∨</span> дизъюнкция («или»), <span class="formula">→</span> импликация («если… то»), <span class="formula">↔</span> эквиваленция («если и только если»), <span class="formula">¬</span> отрицание.</p>
       <h4>4. Основные законы формальной логики (ЗАПОМНИ ОБЕ ЗАПИСИ!)</h4>
-      <table class="logic-table">
+      <div class="table-wrap"><table class="logic-table">
         <tr><th class="left">Закон</th><th>Свойство мышления</th><th>Формула (лекции)</th><th>Формула (тесты Варич!)</th></tr>
         <tr><td class="left"><strong>Тождества</strong></td><td>Определенность</td><td><span class="formula">p = p</span></td><td><span class="formula">a = a</span></td></tr>
         <tr><td class="left"><strong>Непротиворечия</strong></td><td>Непротиворечивость (для всех несовместимых)</td><td><span class="formula">¬(p ∧ ¬p)</span></td><td><span class="formula">a ≠ ¬a</span></td></tr>
         <tr><td class="left"><strong>Исключенного третьего</strong></td><td>Только для противоречащих суждений</td><td><span class="formula">p ∨ ¬p</span></td><td><span class="formula">a = b ∨̲ ¬b</span></td></tr>
         <tr><td class="left"><strong>Достаточного основания</strong></td><td>Обоснованность, доказательность</td><td>—</td><td>—</td></tr>
         <tr><td class="left"><em>Отрицания отрицания</em></td><td>Снятие двойного отрицания</td><td><span class="formula">¬(¬p) = p</span></td><td><span class="formula">a = ¬(¬a)</span></td></tr>
-      </table>
+      </table></div>
     `
   },
   {
@@ -204,13 +204,13 @@ window.LOGIC_DATA.LECTURES = [
         <li><strong>Качество</strong> определяется по <strong>связке</strong> (утвердительные / отрицательные). <strong>Количество</strong> — по <strong>субъекту</strong> (единичные, частные, общие).</li>
       </ul>
       <h4>2. Объединенная классификация A, E, I, O и распределенность (Правило СО–ПО!)</h4>
-      <table class="logic-table">
+      <div class="table-wrap"><table class="logic-table">
         <tr><th>Буква</th><th class="left">Название и схема</th><th>S (субъект)</th><th>P (предикат)</th></tr>
         <tr><td><span class="formula">A</span></td><td class="left">Общеутвердительное («Все S суть P»)</td><td class="val-t">Распределен (+)</td><td class="val-f">Не распр. (−)*</td></tr>
         <tr><td><span class="formula">E</span></td><td class="left">Общеотрицательное («Ни один S не есть P»)</td><td class="val-t">Распределен (+)</td><td class="val-t">Распределен (+)</td></tr>
         <tr><td><span class="formula">I</span></td><td class="left">Частноутвердительное («Некоторые S суть P»)</td><td class="val-f">Не распр. (−)</td><td class="val-f">Не распр. (−)</td></tr>
         <tr><td><span class="formula">O</span></td><td class="left">Частноотрицательное («Некоторые S не есть P»)</td><td class="val-f">Не распр. (−)</td><td class="val-t">Распределен (+)</td></tr>
-      </table>
+      </table></div>
       <p><em>*Исключение:</em> в определениях (A с тождественными S и P) распределены ОБА термина!</p>
       <h4>3. Логический квадрат (для сравнимых суждений с одинаковыми S и P)</h4>
       <ul>
@@ -227,14 +227,14 @@ window.LOGIC_DATA.LECTURES = [
     summary: 'Конъюнкция, слабая/строгая дизъюнкция, импликация, эквиваленция, отношения сложных суждений, вопросы и ответы.',
     html: `
       <h4>1. Основные виды сложных суждений и условия их истинности</h4>
-      <table class="logic-table">
+      <div class="table-wrap"><table class="logic-table">
         <tr><th class="left">Вид и символ</th><th class="left">Союзы в речи</th><th class="left">Главное правило таблицы истинности</th></tr>
         <tr><td class="left"><strong>Конъюнкция</strong> <span class="formula">p ∧ q</span></td><td class="left">и, а, но, однако, хотя, также</td><td class="left">Истинна только в 1 случае: когда <strong>ВСЕ члены истинны</strong>.</td></tr>
         <tr><td class="left"><strong>Нестрогая дизъюнкция</strong> <span class="formula">p ∨ q</span></td><td class="left">или (допускает оба)</td><td class="left">Ложна только в 1 случае: когда <strong>ВСЕ члены ложны</strong>.</td></tr>
         <tr><td class="left"><strong>Строгая дизъюнкция</strong> <span class="formula">p ∨̲ q</span></td><td class="left">либо… либо… (исключает)</td><td class="left">Истинна, когда значения <strong>разные</strong> (И–Л, Л–И); ложна при одинаковых.</td></tr>
         <tr><td class="left"><strong>Импликация</strong> <span class="formula">p → q</span></td><td class="left">если…, то… (p — достат., q — необх.)</td><td class="left">Ложна только в 1 случае: <strong>И → Л = Л</strong> (истинна в 3 из 4 случаев!).</td></tr>
         <tr><td class="left"><strong>Эквиваленция</strong> <span class="formula">p ↔ q</span></td><td class="left">если и только если; только в том случае, когда; лишь при условии</td><td class="left">Истинна, когда значения <strong>одинаковые</strong> (И–И или Л–Л).</td></tr>
-      </table>
+      </table></div>
       <h4>2. Логика вопроса и ответа</h4>
       <ul>
         <li><strong>Вопрос</strong> — запрос мысли на основе <em>базиса (предпосылки)</em>; вопрос сам по себе НЕ бывает истинным или ложным — он <strong>правильно</strong> или <strong>неправильно поставленный</strong> (умышленно неправильный = <em>улавливающий/провокационный</em>, софизм «Рогатый»).</li>
@@ -268,13 +268,13 @@ window.LOGIC_DATA.LECTURES = [
         <li><em>Посылки:</em> 4) хотя бы одна утвердительная; 5) если одна отрицательная → заключение отрицательное; 6) хотя бы одна общая; 7) если одна частная → заключение частное.</li>
       </ul>
       <h4>4. Фигуры (по положению M) и правильные модусы (4 – 4 – 6)</h4>
-      <table class="logic-table">
+      <div class="table-wrap"><table class="logic-table">
         <tr><th>Фигура</th><th>Схема посылок</th><th class="left">Особые правила фигуры</th><th class="left">Правильные модусы</th></tr>
         <tr><td><strong>I</strong></td><td class="mono">M–P / S–M</td><td class="left">Большая общая; меньшая утвердительная</td><td class="left mono"><strong>4:</strong> AAA, EAE, AII, EIO</td></tr>
         <tr><td><strong>II</strong></td><td class="mono">P–M / S–M</td><td class="left">Большая общая; одна отрицательная (закл. всегда отриц.)</td><td class="left mono"><strong>4:</strong> EAE, AEE, EIO, AOO</td></tr>
         <tr><td><strong>III</strong></td><td class="mono">M–P / M–S</td><td class="left">Меньшая утвердительная; заключение всегда частное</td><td class="left mono"><strong>6:</strong> AAI, IAI, AII, EAO, OAO, EIO</td></tr>
         <tr><td><strong>IV</strong></td><td class="mono">P–M / M–S</td><td class="left">Искусственная (в ЭУМК — для сведения)</td><td class="left mono"><strong>5:</strong> (всего 19 модусов)</td></tr>
-      </table>
+      </table></div>
     `
   },
   {

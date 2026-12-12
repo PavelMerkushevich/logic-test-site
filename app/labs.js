@@ -368,21 +368,21 @@ window.LOGIC_LABS = (function () {
               </div>
 
               <div class="stack" style="gap: 10px;">
-                <div class="row" style="justify-content: space-between; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg);">
+                <div class="syl-premise-row">
                   <div><strong>Большая посылка</strong> <span class="mono" style="color: var(--ink-muted)">(${figObj.maj})</span></div>
-                  <div class="row" style="gap: 5px;">
+                  <div class="syl-btn-group">
                     ${['A', 'E', 'I', 'O'].map(t => `<button class="btn btn-sm ${state.sylMaj === t ? 'btn-primary' : ''}" data-syl-maj="${t}">${t}</button>`).join('')}
                   </div>
                 </div>
-                <div class="row" style="justify-content: space-between; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg);">
+                <div class="syl-premise-row">
                   <div><strong>Меньшая посылка</strong> <span class="mono" style="color: var(--ink-muted)">(${figObj.min})</span></div>
-                  <div class="row" style="gap: 5px;">
+                  <div class="syl-btn-group">
                     ${['A', 'E', 'I', 'O'].map(t => `<button class="btn btn-sm ${state.sylMin === t ? 'btn-primary' : ''}" data-syl-min="${t}">${t}</button>`).join('')}
                   </div>
                 </div>
-                <div class="row" style="justify-content: space-between; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg);">
+                <div class="syl-premise-row">
                   <div><strong>Заключение</strong> <span class="mono" style="color: var(--ink-muted)">(S — P)</span></div>
-                  <div class="row" style="gap: 5px;">
+                  <div class="syl-btn-group">
                     ${['A', 'E', 'I', 'O'].map(t => `<button class="btn btn-sm ${state.sylCon === t ? 'btn-primary' : ''}" data-syl-con="${t}">${t}</button>`).join('')}
                   </div>
                 </div>
@@ -641,7 +641,7 @@ window.LOGIC_LABS = (function () {
             </div>
           </div>
 
-          <div style="overflow-x: auto;">
+          <div class="table-wrap">
             <table class="logic-table">
               <tr>
                 <th>p</th><th>q</th>
@@ -680,7 +680,7 @@ window.LOGIC_LABS = (function () {
             </select>
           </div>
           <div class="lab-grid-2">
-            <table class="logic-table">
+            <div class="table-wrap" style="margin: 0;"><table class="logic-table">
               <tr><th>A</th><th>B</th><th class="mono">${pair.f1Name}</th><th class="mono">${pair.f2Name}</th></tr>
               ${comp.rows.map(r => `
                 <tr>
@@ -690,7 +690,7 @@ window.LOGIC_LABS = (function () {
                   <td class="${cls(r[3])}">${fmt(r[3])}</td>
                 </tr>
               `).join('')}
-            </table>
+            </table></div>
             <div class="callout accent">
               <div class="callout-title">Результат анализа таблицы:</div>
               <p style="font-size: 15px; font-weight: 700; margin: 6px 0;">${comp.rel}</p>
@@ -757,11 +757,11 @@ window.LOGIC_LABS = (function () {
       <div class="stack">
         <div class="card">
           <h3 class="card-title" style="margin-bottom: 12px;">6 Отношений между понятиями на кругах Эйлера</h3>
-          <div class="grid-3" style="margin-bottom: 16px;">
+          <div class="euler-grid">
             ${EULER_TYPES.map(t => `
-              <button class="fig-card ${state.eulerSelected === t.id ? 'active' : ''}" data-euler-sel="${t.id}" style="text-align: left; padding: 12px 14px;">
+              <button class="fig-card ${state.eulerSelected === t.id ? 'active' : ''}" data-euler-sel="${t.id}" style="text-align: left; padding: 11px 12px;">
                 <span class="tag ${t.group === 'Совместимые' ? 'success' : 'danger'}" style="margin-bottom: 6px;">${t.group}</span>
-                <div style="font-weight: 700; font-size: 13.5px;">${t.name}</div>
+                <div style="font-weight: 700; font-size: 13px; line-height: 1.3;">${t.name}</div>
               </button>
             `).join('')}
           </div>
