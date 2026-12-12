@@ -57,7 +57,8 @@ window.LOGIC_SYM = (function () {
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
     brain: '<path d="M9.5 2a3.5 3.5 0 0 0-3.5 3.5v1A3 3 0 0 0 4 9.5a3 3 0 0 0 1.2 2.4A3.5 3.5 0 0 0 7.5 18H9v4h6v-4h1.5a3.5 3.5 0 0 0 2.3-6.1A3 3 0 0 0 20 9.5a3 3 0 0 0-2-2.8V5.5A3.5 3.5 0 0 0 14.5 2 3.4 3.4 0 0 0 12 3.1 3.4 3.4 0 0 0 9.5 2z"/>',
     puzzle: '<path d="M19.4 13H17v-2a2 2 0 0 0-2-2h-2V6.6a2.1 2.1 0 1 0-2 0V9H9a2 2 0 0 0-2 2v2H4.6a2.1 2.1 0 1 0 0 2H7v2a2 2 0 0 0 2 2h2v-2.4a2.1 2.1 0 1 1 2 0V19h2a2 2 0 0 0 2-2v-2h2.4a2.1 2.1 0 1 0 0-2z"/>',
-    speak: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
+    speak: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    sparkle: '<path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>'
   };
 
   function icon(name, size) {

@@ -37,6 +37,7 @@
   const ui = {
     view: 'dashboard',
     quiz: null, // active quiz session
+    sourceFilter: 'all', // 'all' | 'official' | 'ai'
     theoryTab: 'lectures',
     theoryOpen: { 1: true },
     theorySearch: '',
@@ -116,13 +117,26 @@
     return a;
   }
 
-  function generateBlueprintExam() {
+  function getSourceBadge(q) {
+    if (q.isAI) return `<span class="tag ai">${ico('sparkle', 12)} Генерация ИИ</span>`;
+    if (q.pack && q.pack.startsWith('var')) return `<span class="tag success">Фото зачета</span>`;
+    return `<span class="tag info">ЭУМК Варич</span>`;
+  }
+
+  function filterBySource(list, source) {
+    if (source === 'official') return list.filter(q => !q.isAI);
+    if (source === 'ai') return list.filter(q => q.isAI);
+    return list;
+  }
+
+  function generateBlueprintExam(source) {
+    const base = filterBySource(DATA.ALL_QUESTIONS, source || 'all');
     const selected = [];
     const usedIds = new Set();
     for (let slot = 1; slot <= 25; slot++) {
-      let pool = DATA.ALL_QUESTIONS.filter(q => q.slot === slot && !usedIds.has(q.id));
+      let pool = base.filter(q => q.slot === slot && !usedIds.has(q.id));
       if (pool.length === 0) {
-        pool = DATA.ALL_QUESTIONS.filter(q => !usedIds.has(q.id));
+        pool = base.filter(q => !usedIds.has(q.id));
       }
       const picked = pool[Math.floor(Math.random() * pool.length)];
       if (picked) {
@@ -271,7 +285,7 @@
             <div class="page-kicker">БрГТУ · Кафедра гуманитарных наук · Курс В.Н. Варич</div>
             <h1 class="page-title">Подготовка к зачету по логике на максимум за 3 дня</h1>
             <p class="page-subtitle">
-              Внутри — все <strong>3 подлинных варианта с фото (75 вопр.)</strong>, все <strong>8 тестов ЭУМК (120 вопр.)</strong>, <strong>30 вопросов-ловушек</strong>, <strong>5 интерактивных лабораторий</strong> и <strong>28 билетов к зачету</strong>.
+              Внутри — <strong>${st.totalQuestions} проверенных вопросов</strong>: 3 подлинных варианта с фото (75), 8 тестов ЭУМК (120) + <strong>7 пакетов генерации ИИ (180)</strong>, а также 5 лабораторий и 28 билетов к зачету.
             </p>
             <div class="row hero-actions" style="margin-top: 16px;">
               <button class="btn btn-primary" data-go="plan">Открыть план на 3 дня →</button>
@@ -471,12 +485,14 @@
       questions = customQuestions;
       minutes = Math.max(8, Math.round(questions.length * 0.8));
     } else if (packId === 'generator') {
-      questions = generateBlueprintExam();
-      title = 'Симулятор зачета · Новый вариант (25 слотов)';
+      const src = ui.sourceFilter || 'all';
+      questions = generateBlueprintExam(src);
+      const srcSuffix = src === 'official' ? 'только исходники' : src === 'ai' ? 'только ИИ' : 'все источники';
+      title = `Симулятор зачета · Новый вариант (25 слотов · ${srcSuffix})`;
       minutes = 20;
     } else if (packId.startsWith('topic-')) {
       const tNum = Number(packId.split('-')[1]);
-      questions = shuffle(DATA.ALL_QUESTIONS.filter(q => q.topic === tNum));
+      questions = shuffle(filterBySource(DATA.ALL_QUESTIONS.filter(q => q.topic === tNum), ui.sourceFilter));
       title = DATA.TOPIC_NAMES[tNum];
       minutes = Math.max(10, Math.round(questions.length * 0.8));
     } else {
@@ -572,52 +588,71 @@
 
     const realPacks = DATA.TEST_PACKS.filter(p => p.id.startsWith('var'));
     const eumkPacks = DATA.TEST_PACKS.filter(p => p.id.startsWith('eumk'));
-    const extraPack = DATA.TEST_PACKS.find(p => p.id === 'extra');
+    const aiPacks = DATA.TEST_PACKS.filter(p => p.isAI);
+    const officialCount = DATA.ALL_QUESTIONS.filter(q => !q.isAI).length;
+    const aiCount = DATA.ALL_QUESTIONS.filter(q => q.isAI).length;
 
     el.innerHTML = `
       <div class="stack">
         <div class="page-header">
           <div>
-            <div class="page-kicker">225 проверенных вопросов · Реальные фото + ЭУМК + Ловушки</div>
+            <div class="page-kicker">${DATA.ALL_QUESTIONS.length} проверенных вопросов · ${officialCount} исходников + ${aiCount} генерации ИИ</div>
             <h1 class="page-title">Тесты и Симулятор Зачета</h1>
-            <p class="page-subtitle">Выбери <strong>Режим обучения</strong> (сразу видишь объяснение по ЭУМК) или <strong>Режим зачета</strong> (строгий таймер 20 минут, оценка по 10-балльной шкале БрГТУ).</p>
+            <p class="page-subtitle">Выбери <strong>Режим обучения</strong> (сразу видишь объяснение по ЭУМК) или <strong>Режим зачета</strong> (таймер и 10-балльная шкала). Все сгенерированные ИИ тесты выделены фиолетовым бейджем.</p>
           </div>
           <button class="btn btn-primary" id="launchGeneratorBtn">${ico('plan', 15)} Новый вариант по матрице (25 вопр.)</button>
         </div>
 
         <div>
-          <h2 class="card-title" style="margin-bottom: 12px;">1. Подлинные варианты с зачета (с фото из папки исходники)</h2>
+          <h2 class="card-title" style="margin-bottom: 12px;">1. Подлинные варианты с зачета (с фото из папки исходники · 75 вопр.)</h2>
           <div class="grid-3">
             ${realPacks.map(p => renderPackCard(p)).join('')}
           </div>
         </div>
 
-        <div>
-          <h2 class="card-title" style="margin-bottom: 12px;">2. Авторский тренажер: Ловушки Варич и непокрытые слоты</h2>
-          <div class="grid-2">
-            ${renderPackCard(extraPack)}
-            <div class="test-pack-card">
-              <div>
-                <span class="tag info">Точечная отработка</span>
-                <h3 class="card-title" style="margin-top: 8px;">Фильтр по конкретной теме</h3>
-                <p class="card-desc">Проседает определенная тема (например, силлогизмы или операции с понятиями)? Отработай только ее.</p>
-                <select class="select-input" id="topicQuizSelect" style="width: 100%; margin-top: 10px;">
-                  ${Object.entries(DATA.TOPIC_NAMES).map(([num, name]) => {
-                    const cnt = DATA.ALL_QUESTIONS.filter(q => q.topic === Number(num)).length;
-                    return `<option value="${num}">${name} (${cnt} вопр.)</option>`;
-                  }).join('')}
-                </select>
+        <div class="ai-section-box">
+          <div class="card-header" style="margin-bottom: 14px;">
+            <div>
+              <div class="row" style="margin-bottom: 4px;">
+                <span class="tag ai">${ico('sparkle', 13)} Генерация ИИ · ${aiCount} вопросов</span>
+                <span class="tag">На базе ЭУМК и методички В.Н. Варич</span>
               </div>
-              <div class="row">
-                <button class="btn btn-primary btn-sm" id="startTopicTrainBtn">Обучение по теме</button>
-                <button class="btn btn-sm" id="startTopicExamBtn">Зачет по теме</button>
-              </div>
+              <h2 class="card-title">2. Дополнительные варианты и интенсивы (сгенерировано ИИ)</h2>
+              <p class="card-desc">3 полных экзаменационных варианта по 25-слотовой матрице + 3 тематических интенсива + пакет ловушек. Отлично для набивки скорости, при этом ты всегда видишь, что это ИИ-генерация.</p>
             </div>
+          </div>
+          <div class="grid-3">
+            ${aiPacks.map(p => renderPackCard(p)).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="margin-bottom: 10px;">
+            <div>
+              <span class="tag info">Точечная отработка + Выбор источника</span>
+              <h3 class="card-title" style="margin-top: 8px;">Фильтр по теме и источнику вопросов</h3>
+              <p class="card-desc">Выбирай, из какой базы собирать «Новый вариант» и тренировку по темам.</p>
+            </div>
+          </div>
+          <div class="row" style="margin-bottom: 12px;">
+            <button class="btn btn-sm ${ui.sourceFilter === 'all' ? 'btn-primary' : ''}" data-src-filter="all">Все (${DATA.ALL_QUESTIONS.length})</button>
+            <button class="btn btn-sm ${ui.sourceFilter === 'official' ? 'btn-primary' : ''}" data-src-filter="official">Только исходники: фото + ЭУМК (${officialCount})</button>
+            <button class="btn btn-sm ${ui.sourceFilter === 'ai' ? 'btn-ai' : ''}" data-src-filter="ai">${ico('sparkle', 13)} Только генерация ИИ (${aiCount})</button>
+          </div>
+          <div class="row">
+            <select class="select-input" id="topicQuizSelect" style="flex: 1; min-width: 240px;">
+              ${Object.entries(DATA.TOPIC_NAMES).map(([num, name]) => {
+                const cnt = filterBySource(DATA.ALL_QUESTIONS.filter(q => q.topic === Number(num)), ui.sourceFilter).length;
+                return `<option value="${num}">${name} (${cnt} вопр.)</option>`;
+              }).join('')}
+            </select>
+            <button class="btn btn-primary btn-sm" id="startTopicTrainBtn">Обучение по теме</button>
+            <button class="btn btn-sm" id="startTopicExamBtn">Зачет по теме</button>
           </div>
         </div>
 
         <div>
-          <h2 class="card-title" style="margin-bottom: 12px;">3. 8 промежуточных тестов из ЭУМК (120 вопросов)</h2>
+          <h2 class="card-title" style="margin-bottom: 12px;">3. 8 официальных тестов из ЭУМК В.Н. Варич (120 вопр.)</h2>
           <div class="grid-4">
             ${eumkPacks.map(p => renderPackCard(p)).join('')}
           </div>
@@ -626,6 +661,9 @@
     `;
 
     el.querySelector('#launchGeneratorBtn').onclick = () => startQuizSession('generator', 'exam');
+    el.querySelectorAll('[data-src-filter]').forEach(btn => {
+      btn.onclick = () => { ui.sourceFilter = btn.dataset.srcFilter; renderTests(); };
+    });
     el.querySelectorAll('[data-start-pack]').forEach(btn => {
       btn.onclick = () => startQuizSession(btn.dataset.startPack, btn.dataset.mode);
     });
@@ -641,18 +679,21 @@
 
   function renderPackCard(p) {
     const best = progress.packBest[p.id];
+    const cardCls = p.isAI ? 'ai-card' : (p.featured ? 'featured' : '');
+    const badgeCls = p.isAI ? 'ai' : (p.featured ? 'accent' : '');
+    const primaryBtnCls = p.isAI ? 'btn-ai' : 'btn-primary';
     return `
-      <div class="test-pack-card ${p.featured ? 'featured' : ''}">
+      <div class="test-pack-card ${cardCls}">
         <div>
           <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
-            <span class="tag ${p.featured ? 'accent' : ''}">${p.badge}</span>
+            <span class="tag ${badgeCls}">${p.isAI ? ico('sparkle', 12) + ' ' : ''}${p.badge}</span>
             ${best ? `<span class="tag ${best.pct >= 88 ? 'success' : 'warning'} mono">${best.score}/${best.total} (${best.pct}%)</span>` : `<span class="tag mono">${p.count} вопр.</span>`}
           </div>
           <h3 class="card-title">${p.title}</h3>
           <p class="card-desc">${p.desc}</p>
         </div>
         <div class="row">
-          <button class="btn btn-primary btn-sm" data-start-pack="${p.id}" data-mode="train">Обучение</button>
+          <button class="btn ${primaryBtnCls} btn-sm" data-start-pack="${p.id}" data-mode="train">Обучение</button>
           <button class="btn btn-sm" data-start-pack="${p.id}" data-mode="exam">Зачет (${p.examMinutes}м)</button>
         </div>
       </div>
@@ -711,7 +752,11 @@
               <div class="stack" style="gap: 12px;">
                 ${wrongItems.map(item => `
                   <div class="callout danger">
-                    <div style="font-weight: 700; margin-bottom: 6px;">Вопрос №${item.i + 1}: ${item.q.q}</div>
+                    <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+                      <span class="tag mono">Вопрос №${item.i + 1} · Слот #${item.q.slot}</span>
+                      ${getSourceBadge(item.q)}
+                    </div>
+                    <div style="font-weight: 700; margin-bottom: 6px;">${item.q.q}</div>
                     <div style="font-size: 13px; margin-bottom: 4px;">
                       Твой ответ: <strong>${item.chosen !== undefined ? item.q.options[item.chosen] : 'Не дан'}</strong>
                     </div>
@@ -767,9 +812,12 @@
           }).join('')}
         </div>
 
-        <div class="question-card">
+        <div class="question-card ${q.isAI ? 'is-ai-q' : ''}">
           <div class="row" style="justify-content: space-between;">
-            <span class="tag mono">Слот #${q.slot}</span>
+            <div class="row" style="gap: 6px;">
+              <span class="tag mono">Слот #${q.slot}</span>
+              ${getSourceBadge(q)}
+            </div>
             <button class="btn btn-sm ${isBookmarked ? 'btn-soft' : ''}" id="toggleBookmarkBtn">
               ${isBookmarked ? `${ico('starFilled', 14)} В закладках` : `${ico('star', 14)} В закладки`}
             </button>
@@ -894,7 +942,10 @@
               ${mistakeQs.map(q => `
                 <div class="callout danger">
                   <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
-                    <span class="tag danger">Ошибок: ${progress.mistakes[q.id]}</span>
+                    <div class="row" style="gap: 6px;">
+                      <span class="tag danger">Ошибок: ${progress.mistakes[q.id]}</span>
+                      ${getSourceBadge(q)}
+                    </div>
                     <button class="btn btn-sm" data-remove-mistake="${q.id}">Убрать</button>
                   </div>
                   <div style="font-weight: 700; margin-bottom: 4px;">${q.q}</div>
@@ -913,7 +964,10 @@
               ${bookmarkedQs.map(q => `
                 <div class="callout accent">
                   <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
-                    <span class="tag accent">Слот #${q.slot}</span>
+                    <div class="row" style="gap: 6px;">
+                      <span class="tag accent">Слот #${q.slot}</span>
+                      ${getSourceBadge(q)}
+                    </div>
                     <button class="btn btn-sm" data-remove-bm="${q.id}">Убрать ${ico('starFilled', 13)}</button>
                   </div>
                   <div style="font-weight: 700; margin-bottom: 4px;">${q.q}</div>

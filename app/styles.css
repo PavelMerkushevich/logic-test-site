@@ -36,6 +36,10 @@
   --info-soft: #F0F9FF;
   --info-border: #BAE6FD;
 
+  --ai: #7C3AED;
+  --ai-soft: #F5F3FF;
+  --ai-border: #DDD6FE;
+
   --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
   --shadow-md: 0 4px 14px rgba(24, 24, 27, 0.06);
   --shadow-lg: 0 12px 32px rgba(24, 24, 27, 0.09);
@@ -81,6 +85,10 @@
   --info: #38BDF8;
   --info-soft: rgba(56, 189, 248, 0.12);
   --info-border: rgba(56, 189, 248, 0.35);
+
+  --ai: #C084FC;
+  --ai-soft: rgba(192, 132, 252, 0.14);
+  --ai-border: rgba(192, 132, 252, 0.38);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.32);
@@ -797,6 +805,42 @@ button, input, select {
 .tag.danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger-border); }
 .tag.warning { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
 .tag.info { background: var(--info-soft); color: var(--info); border-color: var(--info-border); }
+.tag.ai { background: var(--ai-soft); color: var(--ai); border-color: var(--ai-border); }
+
+.test-pack-card.ai-card {
+  border: 1.5px dashed var(--ai-border);
+  border-left: 4px solid var(--ai);
+  background: linear-gradient(180deg, var(--ai-soft) 0%, var(--bg-elevated) 44%);
+}
+
+.test-pack-card.ai-card:hover {
+  border-color: var(--ai);
+}
+
+.ai-section-box {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--ai-border);
+  background: var(--ai-soft);
+}
+
+.btn-ai {
+  background: var(--ai);
+  border-color: var(--ai);
+  color: #fff;
+}
+
+[data-theme="dark"] .btn-ai {
+  color: #0E1015;
+}
+
+.btn-ai:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.question-card.is-ai-q {
+  border-top: 3px solid var(--ai);
+}
 
 /* Tabs */
 .tabs {
@@ -1647,6 +1691,10 @@ button, input, select {
   }
   .card {
     padding: 15px 14px;
+    border-radius: 14px;
+  }
+  .ai-section-box {
+    padding: 14px 12px;
     border-radius: 14px;
   }
   .hero-banner {
