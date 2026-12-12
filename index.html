@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Логика на максимум за 3 дня — Подготовка к зачету (ЭУМК В.Н. Варич, БрГТУ)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="app/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button class="icon-btn" id="mobileMenuBtn" aria-label="Меню">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="mobile-brand">
+        <span class="brand-mark">∀</span>
+        <span>Логика · 3 дня</span>
+      </div>
+      <button class="icon-btn" id="mobileThemeBtn" aria-label="Сменить тему">☾</button>
+    </header>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-logo">∀x</div>
+          <div class="brand-text">
+            <div class="brand-title">ЛОГИКА · 10/10</div>
+            <div class="brand-sub">БрГТУ · курс В.Н. Варич</div>
+          </div>
+        </div>
+        <button class="icon-btn theme-toggle" id="themeToggleBtn" title="Переключить светлую/темную тему">
+          <span class="theme-icon">☾</span>
+        </button>
+      </div>
+
+      <!-- Mini Pomodoro Timer -->
+      <div class="pomodoro-widget" id="pomodoroWidget">
+        <div class="pomo-top">
+          <span class="pomo-label" id="pomoModeLabel">Фокус-сессия</span>
+          <span class="pomo-time mono" id="pomoDisplay">25:00</span>
+        </div>
+        <div class="pomo-controls">
+          <button class="pomo-btn primary" id="pomoToggleBtn">Старт</button>
+          <button class="pomo-btn" id="pomoResetBtn">Сброс</button>
+          <button class="pomo-btn" id="pomoSwitchBtn" title="Переключить 25 мин / 5 мин">25/5</button>
+        </div>
+      </div>
+
+      <nav class="nav-menu" id="navMenu">
+        <div class="nav-group-label">Штаб подготовки</div>
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">◈</span>
+          <span class="nav-label">Обзор и матрица</span>
+        </button>
+        <button class="nav-item" data-view="plan">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-label">План на 3 дня</span>
+          <span class="nav-badge" id="navPlanBadge">0%</span>
+        </button>
+
+        <div class="nav-group-label">Практика и проверка</div>
+        <button class="nav-item" data-view="tests">
+          <span class="nav-icon">✓</span>
+          <span class="nav-label">Тесты и симулятор</span>
+          <span class="nav-badge accent" id="navTestsCount">225</span>
+        </button>
+        <button class="nav-item" data-view="labs">
+          <span class="nav-icon">⬡</span>
+          <span class="nav-label">5 Лабораторий</span>
+        </button>
+        <button class="nav-item" data-view="mistakes">
+          <span class="nav-icon">↻</span>
+          <span class="nav-label">Банк ошибок</span>
+          <span class="nav-badge danger" id="navMistakesBadge">0</span>
+        </button>
+
+        <div class="nav-group-label">Теория и зачет</div>
+        <button class="nav-item" data-view="theory">
+          <span class="nav-icon">§</span>
+          <span class="nav-label">Конспект + Ловушки</span>
+        </button>
+        <button class="nav-item" data-view="cards">
+          <span class="nav-icon">❐</span>
+          <span class="nav-label">28 вопросов к зачету</span>
+          <span class="nav-badge" id="navCardsBadge">0/28</span>
+        </button>
+        <button class="nav-item" data-view="practice">
+          <span class="nav-icon">✎</span>
+          <span class="nav-label">Практикум и словарь</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="readiness-mini">
+          <div class="readiness-mini-row">
+            <span>Готовность</span>
+            <strong class="mono" id="sidebarReadiness">0%</strong>
+          </div>
+          <div class="progress-bar small">
+            <div class="progress-fill" id="sidebarReadinessBar" style="width: 0%"></div>
+          </div>
+        </div>
+        <button class="btn-ghost-xs" id="resetProgressBtn" title="Сбросить весь сохраненный прогресс">Сбросить прогресс</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content" id="mainContent">
+      <!-- Dynamic views rendered here -->
+      <section class="view active" id="view-dashboard"></section>
+      <section class="view" id="view-plan"></section>
+      <section class="view" id="view-tests"></section>
+      <section class="view" id="view-labs"></section>
+      <section class="view" id="view-mistakes"></section>
+      <section class="view" id="view-theory"></section>
+      <section class="view" id="view-cards"></section>
+      <section class="view" id="view-practice"></section>
+    </main>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Data & Logic Scripts (Classic script tags so file:// works without CORS!) -->
+  <script src="app/data-tests.js"></script>
+  <script src="app/data-theory.js"></script>
+  <script src="app/data-practice.js"></script>
+  <script src="app/labs.js"></script>
+  <script src="app/app.js"></script>
+</body>
+</html>
