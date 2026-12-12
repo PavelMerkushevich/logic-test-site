@@ -8,7 +8,7 @@
   <title>Логика на максимум за 3 дня — Подготовка к зачету (ЭУМК В.Н. Варич, БрГТУ)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Math&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="app/styles.css" />
 </head>
 <body>
@@ -16,15 +16,15 @@
     <!-- Mobile Header -->
     <header class="mobile-header">
       <button class="icon-btn" id="mobileMenuBtn" aria-label="Меню">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <svg class="ui-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
       <div class="mobile-brand">
         <span class="brand-mark">∀</span>
         <span>Логика · 10/10</span>
       </div>
       <div class="mobile-header-right">
-        <button class="mobile-pomo-pill mono" id="mobilePomoBtn" title="Старт/пауза Помодоро">⏱ 25:00</button>
-        <button class="icon-btn" id="mobileThemeBtn" aria-label="Сменить тему">☾</button>
+        <button class="mobile-pomo-pill mono" id="mobilePomoBtn" title="Старт/пауза Помодоро">25:00</button>
+        <button class="icon-btn" id="mobileThemeBtn" aria-label="Сменить тему"></button>
       </div>
     </header>
 
@@ -42,7 +42,7 @@
           </div>
         </div>
         <button class="icon-btn theme-toggle" id="themeToggleBtn" title="Переключить светлую/темную тему">
-          <span class="theme-icon">☾</span>
+          <span class="theme-icon"></span>
         </button>
       </div>
 
@@ -62,43 +62,43 @@
       <nav class="nav-menu" id="navMenu">
         <div class="nav-group-label">Штаб подготовки</div>
         <button class="nav-item active" data-view="dashboard">
-          <span class="nav-icon">◈</span>
+          <span class="nav-icon" data-icon="dashboard"></span>
           <span class="nav-label">Обзор и матрица</span>
         </button>
         <button class="nav-item" data-view="plan">
-          <span class="nav-icon">⚡</span>
+          <span class="nav-icon" data-icon="plan"></span>
           <span class="nav-label">План на 3 дня</span>
           <span class="nav-badge" id="navPlanBadge">0%</span>
         </button>
 
         <div class="nav-group-label">Практика и проверка</div>
         <button class="nav-item" data-view="tests">
-          <span class="nav-icon">✓</span>
+          <span class="nav-icon" data-icon="tests"></span>
           <span class="nav-label">Тесты и симулятор</span>
           <span class="nav-badge accent" id="navTestsCount">225</span>
         </button>
         <button class="nav-item" data-view="labs">
-          <span class="nav-icon">⬡</span>
+          <span class="nav-icon" data-icon="labs"></span>
           <span class="nav-label">5 Лабораторий</span>
         </button>
         <button class="nav-item" data-view="mistakes">
-          <span class="nav-icon">↻</span>
+          <span class="nav-icon" data-icon="mistakes"></span>
           <span class="nav-label">Банк ошибок</span>
           <span class="nav-badge danger" id="navMistakesBadge">0</span>
         </button>
 
         <div class="nav-group-label">Теория и зачет</div>
         <button class="nav-item" data-view="theory">
-          <span class="nav-icon">§</span>
+          <span class="nav-icon" data-icon="theory"></span>
           <span class="nav-label">Конспект + Ловушки</span>
         </button>
         <button class="nav-item" data-view="cards">
-          <span class="nav-icon">❐</span>
+          <span class="nav-icon" data-icon="cards"></span>
           <span class="nav-label">28 вопросов к зачету</span>
           <span class="nav-badge" id="navCardsBadge">0/28</span>
         </button>
         <button class="nav-item" data-view="practice">
-          <span class="nav-icon">✎</span>
+          <span class="nav-icon" data-icon="practice"></span>
           <span class="nav-label">Практикум и словарь</span>
         </button>
       </nav>
@@ -133,24 +133,24 @@
     <!-- Mobile Bottom Tab Bar -->
     <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Быстрая навигация">
       <button class="bnav-item active" data-bnav="dashboard">
-        <span class="bnav-icon">◈</span>
+        <span class="bnav-icon" data-icon="dashboard" data-icon-size="19"></span>
         <span class="bnav-label">Обзор</span>
       </button>
       <button class="bnav-item" data-bnav="plan">
-        <span class="bnav-icon">⚡</span>
+        <span class="bnav-icon" data-icon="plan" data-icon-size="19"></span>
         <span class="bnav-label">План</span>
       </button>
       <button class="bnav-item" data-bnav="tests">
-        <span class="bnav-icon">✓</span>
+        <span class="bnav-icon" data-icon="tests" data-icon-size="19"></span>
         <span class="bnav-label">Тесты</span>
         <span class="bnav-dot" id="bnavMistakesDot" style="display:none"></span>
       </button>
       <button class="bnav-item" data-bnav="labs">
-        <span class="bnav-icon">⬡</span>
+        <span class="bnav-icon" data-icon="labs" data-icon-size="19"></span>
         <span class="bnav-label">Лабы</span>
       </button>
       <button class="bnav-item" data-bnav="cards">
-        <span class="bnav-icon">❐</span>
+        <span class="bnav-icon" data-icon="cards" data-icon-size="19"></span>
         <span class="bnav-label">Билеты</span>
       </button>
     </nav>
@@ -160,6 +160,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- Data & Logic Scripts (Classic script tags so file:// works without CORS!) -->
+  <script src="app/symbols.js"></script>
   <script src="app/data-tests.js"></script>
   <script src="app/data-theory.js"></script>
   <script src="app/data-practice.js"></script>

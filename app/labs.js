@@ -8,6 +8,7 @@
    ========================================================= */
 
 window.LOGIC_LABS = (function () {
+  const symIcon = (name, size) => window.LOGIC_SYM ? window.LOGIC_SYM.icon(name, size) : '';
   const state = {
     activeLab: 'square',
     // Lab 1: Square
@@ -140,8 +141,10 @@ window.LOGIC_LABS = (function () {
               <rect x="155" y="143" width="130" height="24" rx="6" fill="var(--bg-elevated)" stroke="var(--danger-border)" />
               <text x="220" y="159" text-anchor="middle" font-size="11" font-weight="700" fill="var(--danger)">ПРОТИВОРЕЧИЕ</text>
 
-              <text x="20" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--success)" transform="rotate(-90 20 160)">ПОДЧИНЕНИЕ ↓</text>
-              <text x="422" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--success)" transform="rotate(90 422 160)">ПОДЧИНЕНИЕ ↓</text>
+              <text x="20" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--success)" transform="rotate(-90 20 160)">ПОДЧИНЕНИЕ</text>
+              <text x="422" y="160" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--success)" transform="rotate(90 422 160)">ПОДЧИНЕНИЕ</text>
+              <path d="M61 212 L65 220 L69 212" fill="none" stroke="var(--success)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M371 212 L375 220 L379 212" fill="none" stroke="var(--success)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
 
               <!-- Nodes -->
               ${[
@@ -187,7 +190,7 @@ window.LOGIC_LABS = (function () {
 
           <div class="card">
             <div class="card-header" style="margin-bottom: 8px;">
-              <h3 class="card-title">⚡ Блиц по квадрату</h3>
+              <h3 class="card-title">${symIcon('plan', 15)} Блиц по квадрату</h3>
               <button class="btn btn-sm" id="sqNextQuizBtn">Новая задача</button>
             </div>
             <p style="margin: 0 0 12px; font-size: 14.5px;">
@@ -398,9 +401,9 @@ window.LOGIC_LABS = (function () {
                 ${check.valid ? `
                   <p style="margin: 0 0 8px;">Латинское имя: <strong>${check.classicName}</strong>.</p>
                   <p style="margin: 0; font-size: 13.5px;">Все 7 общих правил простого категорического силлогизма и особые правила ${figObj.name} полностью соблюдены!</p>
-                  ${check.moodCode === 'EIO' ? '<p style="margin-top: 8px; font-weight: 700;">★ Запомни для теста: EIO — единственный модус, правильный во ВСЕХ 4 фигурах!</p>' : ''}
-                  ${check.moodCode === 'AAA' ? '<p style="margin-top: 8px; font-weight: 700;">★ Запомни для теста: AAA возможен ТОЛЬКО в I фигуре!</p>' : ''}
-                  ${check.moodCode === 'AOO' ? '<p style="margin-top: 8px; font-weight: 700;">★ Запомни для теста: AOO возможен ТОЛЬКО во II фигуре!</p>' : ''}
+                  ${check.moodCode === 'EIO' ? `<p style="margin-top: 8px; font-weight: 700;">${symIcon('starFilled', 14)} Запомни для теста: EIO — единственный модус, правильный во ВСЕХ 4 фигурах!</p>` : ''}
+                  ${check.moodCode === 'AAA' ? `<p style="margin-top: 8px; font-weight: 700;">${symIcon('starFilled', 14)} Запомни для теста: AAA возможен ТОЛЬКО в I фигуре!</p>` : ''}
+                  ${check.moodCode === 'AOO' ? `<p style="margin-top: 8px; font-weight: 700;">${symIcon('starFilled', 14)} Запомни для теста: AOO возможен ТОЛЬКО во II фигуре!</p>` : ''}
                 ` : `
                   <ul style="margin: 0; padding-left: 18px;">
                     ${check.errors.map(e => `<li style="margin-bottom: 6px;">${e}</li>`).join('')}
@@ -414,7 +417,7 @@ window.LOGIC_LABS = (function () {
         <div class="card">
           <div class="card-header">
             <div>
-              <h3 class="card-title">✎ Тренажер из методички Варич (${state.sylDrillIdx + 1}/${SYL_DRILLS.length})</h3>
+              <h3 class="card-title">${symIcon('practice', 15)} Тренажер из методички Варич (${state.sylDrillIdx + 1}/${SYL_DRILLS.length})</h3>
               <p class="card-desc">Определи, правильный ли силлогизм:</p>
             </div>
             <div class="row">
@@ -492,18 +495,18 @@ window.LOGIC_LABS = (function () {
 
   function renderDistSVG(type, isDef) {
     if (type === 'A' && isDef) {
-      return `<svg viewBox="0 0 260 150" width="240"><circle cx="130" cy="75" r="55" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="130" y="80" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" fill="var(--accent)">S+ ≡ P+</text></svg>`;
+      return `<svg viewBox="0 0 260 150" width="240"><circle cx="130" cy="75" r="55" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="130" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--accent)">S+ = P+</text></svg>`;
     }
     if (type === 'A') {
-      return `<svg viewBox="0 0 260 150" width="240"><circle cx="130" cy="75" r="62" fill="var(--bg-subtle)" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="5,3"/><circle cx="130" cy="86" r="34" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="130" y="34" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" fill="var(--ink-secondary)">P−</text><text x="130" y="91" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" fill="var(--accent)">S+</text></svg>`;
+      return `<svg viewBox="0 0 260 150" width="240"><circle cx="130" cy="75" r="62" fill="var(--bg-subtle)" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="5,3"/><circle cx="130" cy="86" r="34" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><text x="130" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--ink-secondary)">P-</text><text x="130" y="91" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--accent)">S+</text></svg>`;
     }
     if (type === 'E') {
-      return `<svg viewBox="0 0 260 150" width="240"><circle cx="72" cy="75" r="46" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><circle cx="188" cy="75" r="46" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.5"/><text x="72" y="80" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" fill="var(--accent)">S+</text><text x="188" y="80" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" fill="var(--danger)">P+</text></svg>`;
+      return `<svg viewBox="0 0 260 150" width="240"><circle cx="72" cy="75" r="46" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.5"/><circle cx="188" cy="75" r="46" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.5"/><text x="72" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--accent)">S+</text><text x="188" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--danger)">P+</text></svg>`;
     }
     if (type === 'I') {
-      return `<svg viewBox="0 0 260 150" width="240"><circle cx="96" cy="75" r="48" fill="var(--accent-soft)" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="5,3"/><circle cx="164" cy="75" r="48" fill="var(--info-soft)" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="5,3" fill-opacity="0.6"/><text x="76" y="80" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" fill="var(--ink)">S−</text><text x="184" y="80" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" fill="var(--ink)">P−</text></svg>`;
+      return `<svg viewBox="0 0 260 150" width="240"><circle cx="96" cy="75" r="48" fill="var(--accent-soft)" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="5,3"/><circle cx="164" cy="75" r="48" fill="var(--info-soft)" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="5,3" fill-opacity="0.6"/><text x="76" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--ink)">S-</text><text x="184" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--ink)">P-</text></svg>`;
     }
-    return `<svg viewBox="0 0 260 150" width="240"><circle cx="96" cy="75" r="48" fill="var(--bg-subtle)" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="5,3"/><circle cx="164" cy="75" r="48" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.5" fill-opacity="0.7"/><text x="74" y="80" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" fill="var(--ink)">S−</text><text x="184" y="80" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" fill="var(--danger)">P+</text></svg>`;
+    return `<svg viewBox="0 0 260 150" width="240"><circle cx="96" cy="75" r="48" fill="var(--bg-subtle)" stroke="var(--ink-muted)" stroke-width="2" stroke-dasharray="5,3"/><circle cx="164" cy="75" r="48" fill="var(--danger-soft)" stroke="var(--danger)" stroke-width="2.5" fill-opacity="0.7"/><text x="74" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--ink)">S-</text><text x="184" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" fill="var(--danger)">P+</text></svg>`;
   }
 
   function renderDistLab() {
@@ -563,7 +566,7 @@ window.LOGIC_LABS = (function () {
 
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">⚡ Тренажер распределенности из методички (${state.distQuizIdx + 1}/${DIST_QUIZ.length})</h3>
+            <h3 class="card-title">${symIcon('plan', 15)} Тренажер распределенности из методички (${state.distQuizIdx + 1}/${DIST_QUIZ.length})</h3>
             <div class="row">
               <button class="btn btn-sm" id="distPrev">←</button>
               <button class="btn btn-sm" id="distNext">→</button>
@@ -670,14 +673,14 @@ window.LOGIC_LABS = (function () {
         </div>
 
         <div class="card">
-          <div class="card-header">
+          <div class="card-header" style="margin-bottom: 10px;">
             <div>
               <h3 class="card-title">Сравнение сложных суждений (Задание №25 ЭУМК)</h3>
               <p class="card-desc">Выбери пару формул из практикума ЭУМК (с. 55) — система построит таблицу и определит логическое отношение.</p>
             </div>
-            <select class="select-input mono" id="ttPairSelect">
-              ${TT_PAIRS.map((x, i) => `<option value="${i}" ${i === state.ttPairIdx ? 'selected' : ''}>${x.label}</option>`).join('')}
-            </select>
+          </div>
+          <div class="pair-pills">
+            ${TT_PAIRS.map((x, i) => `<button class="btn btn-sm mono ${i === state.ttPairIdx ? 'btn-primary' : ''}" data-tt-pair="${i}">${x.label}</button>`).join('')}
           </div>
           <div class="lab-grid-2">
             <div class="table-wrap" style="margin: 0;"><table class="logic-table">
@@ -776,7 +779,7 @@ window.LOGIC_LABS = (function () {
 
         <div class="card">
           <div class="card-header">
-            <h3 class="card-title">⚡ Тренажер отношений (${state.eulerQuizIdx + 1}/${EULER_QUIZ.length})</h3>
+            <h3 class="card-title">${symIcon('plan', 15)} Тренажер отношений (${state.eulerQuizIdx + 1}/${EULER_QUIZ.length})</h3>
             <div class="row">
               <button class="btn btn-sm" id="eulerPrev">←</button>
               <button class="btn btn-sm" id="eulerNext">→</button>
@@ -881,8 +884,7 @@ window.LOGIC_LABS = (function () {
     const tp = container.querySelector('#ttToggleP'), tq = container.querySelector('#ttToggleQ');
     if (tp) tp.onclick = () => { state.ttP = !state.ttP; render(container); };
     if (tq) tq.onclick = () => { state.ttQ = !state.ttQ; render(container); };
-    const tps = container.querySelector('#ttPairSelect');
-    if (tps) tps.onchange = () => { state.ttPairIdx = Number(tps.value); render(container); };
+    container.querySelectorAll('[data-tt-pair]').forEach(b => b.onclick = () => { state.ttPairIdx = Number(b.dataset.ttPair); render(container); });
 
     // Euler events
     container.querySelectorAll('[data-euler-sel]').forEach(b => b.onclick = () => { state.eulerSelected = b.dataset.eulerSel; render(container); });

@@ -45,8 +45,8 @@
   --radius-lg: 16px;
   --sidebar-w: 272px;
 
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Math', 'DejaVu Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, 'Noto Sans Math', 'DejaVu Sans Mono', monospace;
 }
 
 [data-theme="dark"] {
@@ -115,6 +115,47 @@ button, input, select {
 
 .mono {
   font-family: var(--font-mono);
+}
+
+/* Vector Math & UI Icons (100% mobile/offline safe) */
+.msym-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.14em;
+  line-height: 1;
+}
+
+.msym {
+  width: 0.96em;
+  height: 0.96em;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.msub {
+  font-size: 0.72em;
+  line-height: 0;
+  vertical-align: -0.22em;
+}
+
+.ui-icon {
+  display: inline-block;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+}
+
+.nav-icon, .bnav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pair-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 14px;
 }
 
 /* Layout Shell */

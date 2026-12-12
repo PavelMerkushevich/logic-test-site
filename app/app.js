@@ -5,6 +5,8 @@
 
 (function () {
   const DATA = window.LOGIC_DATA;
+  const SYM = window.LOGIC_SYM;
+  const ico = (name, size) => SYM ? SYM.icon(name, size) : '';
   const STORAGE_KEY = 'logic_bstu_prep_v1';
 
   // Persistent Progress State
@@ -134,8 +136,8 @@
   // ---------- THEME & SIDEBAR ----------
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', progress.theme);
-    const icon = progress.theme === 'dark' ? '☀' : '☾';
-    document.querySelectorAll('.theme-icon, #mobileThemeBtn').forEach(el => { el.textContent = icon; });
+    const svg = progress.theme === 'dark' ? ico('sun', 16) : ico('moon', 16);
+    document.querySelectorAll('.theme-icon, #mobileThemeBtn').forEach(el => { el.innerHTML = svg; });
   }
 
   function toggleTheme() {
@@ -212,7 +214,7 @@
     if (lbl) lbl.textContent = pomo.isWork ? 'Фокус · 25 мин' : 'Перерыв · 5 мин';
     if (btn) btn.textContent = pomo.running ? 'Пауза' : 'Старт';
     if (mob) {
-      mob.textContent = `${pomo.running ? '⏸' : '⏱'} ${m}:${s}`;
+      mob.innerHTML = `${pomo.running ? ico('pause', 13) : ico('timer', 13)} <span>${m}:${s}</span>`;
       mob.classList.toggle('running', pomo.running);
     }
   }
@@ -273,7 +275,7 @@
             </p>
             <div class="row hero-actions" style="margin-top: 16px;">
               <button class="btn btn-primary" data-go="plan">Открыть план на 3 дня →</button>
-              <button class="btn btn-soft" data-go="tests" data-param="generator">⚡ Симулятор зачета (25 вопр.)</button>
+              <button class="btn btn-soft" data-go="tests" data-param="generator">${ico('plan', 15)} Симулятор зачета (25 вопр.)</button>
               <button class="btn" data-go="theory" data-param="traps">Топ-15 ловушек Варич</button>
             </div>
           </div>
@@ -396,7 +398,7 @@
           <div class="grid-3">
             ${DATA.BEST_PRACTICES.map(p => `
               <div class="callout" style="background: var(--bg);">
-                <div class="callout-title" style="font-size: 14.5px; margin-bottom: 6px;">${p.icon} ${p.title}</div>
+                <div class="callout-title" style="font-size: 14.5px; margin-bottom: 6px;">${ico(p.icon, 16)} ${p.title}</div>
                 <div style="font-size: 13px; color: var(--ink-secondary); line-height: 1.55;">${p.desc}</div>
               </div>
             `).join('')}
@@ -510,7 +512,7 @@
         if (tEl) {
           const m = String(Math.floor(ui.quiz.secondsLeft / 60)).padStart(2, '0');
           const s = String(ui.quiz.secondsLeft % 60).padStart(2, '0');
-          tEl.textContent = `⏱ ${m}:${s}`;
+          tEl.innerHTML = `${ico('timer', 14)} ${m}:${s}`;
           tEl.classList.toggle('urgent', ui.quiz.secondsLeft <= 120);
         }
         if (ui.quiz.secondsLeft <= 0) {
@@ -580,7 +582,7 @@
             <h1 class="page-title">Тесты и Симулятор Зачета</h1>
             <p class="page-subtitle">Выбери <strong>Режим обучения</strong> (сразу видишь объяснение по ЭУМК) или <strong>Режим зачета</strong> (строгий таймер 20 минут, оценка по 10-балльной шкале БрГТУ).</p>
           </div>
-          <button class="btn btn-primary" id="launchGeneratorBtn">⚡ Новый вариант по матрице (25 вопр.)</button>
+          <button class="btn btn-primary" id="launchGeneratorBtn">${ico('plan', 15)} Новый вариант по матрице (25 вопр.)</button>
         </div>
 
         <div>
@@ -737,7 +739,7 @@
     const letters = ['а', 'б', 'в', 'г', 'д'];
 
     const timerHtml = qz.mode === 'exam' && qz.secondsLeft !== null
-      ? `<span class="quiz-timer ${qz.secondsLeft <= 120 ? 'urgent' : ''}" id="quizTimerEl">⏱ ${String(Math.floor(qz.secondsLeft / 60)).padStart(2, '0')}:${String(qz.secondsLeft % 60).padStart(2, '0')}</span>`
+      ? `<span class="quiz-timer ${qz.secondsLeft <= 120 ? 'urgent' : ''}" id="quizTimerEl">${ico('timer', 14)} ${String(Math.floor(qz.secondsLeft / 60)).padStart(2, '0')}:${String(qz.secondsLeft % 60).padStart(2, '0')}</span>`
       : `<span class="tag accent">${qz.mode === 'mistakes' ? 'Работа над ошибками' : 'Режим обучения'}</span>`;
 
     el.innerHTML = `
@@ -769,7 +771,7 @@
           <div class="row" style="justify-content: space-between;">
             <span class="tag mono">Слот #${q.slot}</span>
             <button class="btn btn-sm ${isBookmarked ? 'btn-soft' : ''}" id="toggleBookmarkBtn">
-              ${isBookmarked ? '★ В закладках' : '☆ В закладки'}
+              ${isBookmarked ? `${ico('starFilled', 14)} В закладках` : `${ico('star', 14)} В закладки`}
             </button>
           </div>
 
@@ -795,7 +797,7 @@
 
           ${showFeedback ? `
             <div class="explanation-box ${isAnswerCorrect(q, chosen) ? 'correct' : 'wrong'}">
-              <strong>${isAnswerCorrect(q, chosen) ? '✓ Верно!' : '✕ Ошибка! Вопрос добавлен в Банк ошибок.'}</strong>
+              <strong>${isAnswerCorrect(q, chosen) ? `${ico('check', 15)} Верно!` : `${ico('cross', 15)} Ошибка! Вопрос добавлен в Банк ошибок.`}</strong>
               <div style="margin-top: 5px;">${q.explain}</div>
             </div>
           ` : ''}
@@ -806,7 +808,7 @@
               <span style="font-size: 11.5px; color: var(--ink-muted);" class="mono keyboard-hint">Клавиши: 1–${q.options.length}, Enter</span>
               ${qz.idx < qz.questions.length - 1
                 ? `<button class="btn btn-primary btn-sm" id="quizNextBtn">Дальше →</button>`
-                : `<button class="btn btn-success btn-sm" id="quizFinishBtn">Завершить и проверить ✓</button>`
+                : `<button class="btn btn-success btn-sm" id="quizFinishBtn">Завершить и проверить ${ico('check', 14)}</button>`
               }
             </div>
           </div>
@@ -872,8 +874,8 @@
             <p class="page-subtitle">Каждый промах в тестах попадает сюда автоматически. Ответь верно в режиме «Добить ошибки» — и вопрос исчезнет из списка.</p>
           </div>
           <div class="row">
-            ${mistakeQs.length > 0 ? `<button class="btn btn-primary" id="drillMistakesBtn">↻ Добить все ошибки (${mistakeQs.length})</button>` : ''}
-            ${bookmarkedQs.length > 0 ? `<button class="btn btn-soft" id="drillBookmarksBtn">★ Тренировать закладки (${bookmarkedQs.length})</button>` : ''}
+            ${mistakeQs.length > 0 ? `<button class="btn btn-primary" id="drillMistakesBtn">${ico('mistakes', 15)} Добить все ошибки (${mistakeQs.length})</button>` : ''}
+            ${bookmarkedQs.length > 0 ? `<button class="btn btn-soft" id="drillBookmarksBtn">${ico('starFilled', 14)} Тренировать закладки (${bookmarkedQs.length})</button>` : ''}
           </div>
         </div>
 
@@ -912,7 +914,7 @@
                 <div class="callout accent">
                   <div class="row" style="justify-content: space-between; margin-bottom: 4px;">
                     <span class="tag accent">Слот #${q.slot}</span>
-                    <button class="btn btn-sm" data-remove-bm="${q.id}">Убрать ★</button>
+                    <button class="btn btn-sm" data-remove-bm="${q.id}">Убрать ${ico('starFilled', 13)}</button>
                   </div>
                   <div style="font-weight: 700; margin-bottom: 4px;">${q.q}</div>
                   <div style="font-size: 13px; color: var(--success);">Ответ: <strong>${q.options[q.answer]}</strong></div>
@@ -965,7 +967,7 @@
 
         <div class="tabs">
           <button class="tab-btn ${ui.theoryTab === 'lectures' ? 'active' : ''}" data-th-tab="lectures">9 Лекций ЭУМК</button>
-          <button class="tab-btn ${ui.theoryTab === 'traps' ? 'active' : ''}" data-th-tab="traps">⚠ Топ-15 ловушек Варич</button>
+          <button class="tab-btn ${ui.theoryTab === 'traps' ? 'active' : ''}" data-th-tab="traps">${ico('warn', 15)} Топ-15 ловушек Варич</button>
         </div>
 
         ${ui.theoryTab === 'lectures' ? `
@@ -1113,7 +1115,7 @@
               <div class="flashcard-rate-group">
                 <button class="btn btn-sm btn-danger" data-rate-card="hard">Не знаю</button>
                 <button class="btn btn-sm" style="background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border);" data-rate-card="review">Повторить</button>
-                <button class="btn btn-sm btn-success" data-rate-card="mastered">Знаю на 10 ✓</button>
+                <button class="btn btn-sm btn-success" data-rate-card="mastered">Знаю на 10 ${ico('check', 14)}</button>
               </div>
             </div>
           </div>
@@ -1191,8 +1193,8 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn ${ui.practiceTab === 'tasks' ? 'active' : ''}" data-pr-tab="tasks">✎ Решенные задачи методички</button>
-          <button class="tab-btn ${ui.practiceTab === 'glossary' ? 'active' : ''}" data-pr-tab="glossary">📖 Словарь терминов (${DATA.GLOSSARY.length})</button>
+          <button class="tab-btn ${ui.practiceTab === 'tasks' ? 'active' : ''}" data-pr-tab="tasks">${ico('practice', 15)} Решенные задачи методички</button>
+          <button class="tab-btn ${ui.practiceTab === 'glossary' ? 'active' : ''}" data-pr-tab="glossary">${ico('theory', 15)} Словарь терминов (${DATA.GLOSSARY.length})</button>
         </div>
 
         ${ui.practiceTab === 'tasks' ? `
@@ -1290,6 +1292,9 @@
 
   // ---------- BOOTSTRAP ----------
   function init() {
+    document.querySelectorAll('[data-icon]').forEach(el => {
+      el.innerHTML = ico(el.dataset.icon, Number(el.dataset.iconSize) || 16);
+    });
     applyTheme();
     updateSidebarBadges();
     initPomodoro();
