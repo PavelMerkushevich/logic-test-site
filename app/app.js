@@ -46,7 +46,9 @@
     cardFlipped: false,
     practiceTab: 'tasks',
     practiceSearch: '',
-    revealedSolutions: {}
+    revealedSolutions: {},
+    syncMode: 'merge', // 'merge' | 'replace'
+    syncError: ''
   };
 
   // Pomodoro state
@@ -304,6 +306,9 @@
               <div style="font-size: 12.5px; color: var(--ink-secondary);">
                 План: ${st.planPct}% · Тесты: ${st.testPct}% · Билеты: ${st.cardsPct}%
               </div>
+              <button class="btn btn-sm" id="dashSyncBtn" style="margin-top: 10px;">
+                ${ico('sync', 14)} Перенести прогресс (Телефон ↔ ПК)
+              </button>
             </div>
           </div>
         </div>
@@ -387,6 +392,8 @@
     el.querySelectorAll('[data-go]').forEach(btn => {
       btn.onclick = () => navigate(btn.dataset.go, btn.dataset.param);
     });
+    const dsb = el.querySelector('#dashSyncBtn');
+    if (dsb) dsb.onclick = openSyncModal;
   }
 
   // ==================== VIEW 2: 3-DAY PLAN & BEST PRACTICES ====================
@@ -1313,8 +1320,331 @@
     }
   }
 
+  // ==================== EXPORT / IMPORT PROGRESS ====================
+  function isPlainObj(v) {
+    return Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  function sanitizeProgress(raw) {
+    if (!isPlainObj(raw)) {
+      throw new Error('Неверный формат данных: ожидается объект прогресса.');
+    }
+    const knownKeys = ['planDone', 'answeredCorrect', 'mistakes', 'bookmarks', 'packBest', 'cardStatus', 'history', 'theme'];
+    if (!knownKeys.some(k => k in raw)) {
+      throw new Error('Это не файл/код прогресса тренажера по логике.');
+    }
+    const cleanBoolMap = (obj) => {
+      const out = {};
+      if (isPlainObj(obj)) {
+        Object.entries(obj).forEach(([k, v]) => { if (v) out[String(k)] = true; });
+      }
+      return out;
+    };
+    const cleanMistakes = {};
+    if (isPlainObj(raw.mistakes)) {
+      Object.entries(raw.mistakes).forEach(([k, v]) => {
+        const n = Number(v);
+        if (n > 0) cleanMistakes[String(k)] = Math.round(n);
+      });
+    }
+    const cleanPackBest = {};
+    if (isPlainObj(raw.packBest)) {
+      Object.entries(raw.packBest).forEach(([k, v]) => {
+        if (isPlainObj(v) && Number.isFinite(Number(v.score)) && Number.isFinite(Number(v.total)) && Number(v.total) > 0) {
+          const score = Math.max(0, Math.round(Number(v.score)));
+          const total = Math.max(1, Math.round(Number(v.total)));
+          const pct = Math.min(100, Math.max(0, Math.round(Number.isFinite(Number(v.pct)) ? Number(v.pct) : (score / total) * 100)));
+          cleanPackBest[String(k)] = { score, total, pct };
+        }
+      });
+    }
+    const validCardStates = new Set(['hard', 'review', 'mastered']);
+    const cleanCardStatus = {};
+    if (isPlainObj(raw.cardStatus)) {
+      Object.entries(raw.cardStatus).forEach(([k, v]) => {
+        if (validCardStates.has(v)) cleanCardStatus[String(k)] = v;
+      });
+    }
+    const cleanHistory = Array.isArray(raw.history)
+      ? raw.history.filter(isPlainObj).slice(0, 12).map(h => ({
+        title: String(h.title || 'Тест').slice(0, 120),
+        score: Math.max(0, Math.round(Number(h.score) || 0)),
+        total: Math.max(1, Math.round(Number(h.total) || 1)),
+        pct: Math.min(100, Math.max(0, Math.round(Number(h.pct) || 0))),
+        grade: Math.min(10, Math.max(0, Math.round(Number(h.grade) || 0))),
+        date: String(h.date || '').slice(0, 20)
+      }))
+      : [];
+
+    return {
+      theme: raw.theme === 'dark' ? 'dark' : 'light',
+      planDone: cleanBoolMap(raw.planDone),
+      answeredCorrect: cleanBoolMap(raw.answeredCorrect),
+      mistakes: cleanMistakes,
+      bookmarks: cleanBoolMap(raw.bookmarks),
+      packBest: cleanPackBest,
+      cardStatus: cleanCardStatus,
+      history: cleanHistory
+    };
+  }
+
+  function mergeProgress(base, inc) {
+    const cardRank = { hard: 1, review: 2, mastered: 3 };
+    const mergedCards = { ...base.cardStatus };
+    Object.entries(inc.cardStatus).forEach(([k, v]) => {
+      if (!mergedCards[k] || cardRank[v] >= cardRank[mergedCards[k]]) mergedCards[k] = v;
+    });
+
+    const mergedBest = { ...base.packBest };
+    Object.entries(inc.packBest).forEach(([k, v]) => {
+      if (!mergedBest[k] || v.pct > mergedBest[k].pct || (v.pct === mergedBest[k].pct && v.score > mergedBest[k].score)) {
+        mergedBest[k] = v;
+      }
+    });
+
+    const mergedMistakes = { ...base.mistakes };
+    Object.entries(inc.mistakes).forEach(([k, v]) => {
+      mergedMistakes[k] = Math.max(mergedMistakes[k] || 0, v);
+    });
+
+    const histKey = h => `${h.title}|${h.score}|${h.total}|${h.date}`;
+    const seenHist = new Set();
+    const mergedHistory = [...inc.history, ...base.history].filter(h => {
+      const k = histKey(h);
+      if (seenHist.has(k)) return false;
+      seenHist.add(k);
+      return true;
+    }).slice(0, 12);
+
+    return {
+      theme: base.theme,
+      planDone: { ...base.planDone, ...inc.planDone },
+      answeredCorrect: { ...base.answeredCorrect, ...inc.answeredCorrect },
+      mistakes: mergedMistakes,
+      bookmarks: { ...base.bookmarks, ...inc.bookmarks },
+      packBest: mergedBest,
+      cardStatus: mergedCards,
+      history: mergedHistory
+    };
+  }
+
+  function encodeSyncCode(dataObj) {
+    const payload = { app: 'logic-bstu-v1', exportedAt: new Date().toISOString(), data: dataObj };
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return 'LOGIC1:' + btoa(bin);
+  }
+
+  function decodeSyncInput(rawText) {
+    const trimmed = String(rawText || '').trim();
+    if (!trimmed) throw new Error('Вставь код прогресса или выбери файл .json.');
+    let parsed;
+    try {
+      if (trimmed.startsWith('LOGIC1:')) {
+        const b64 = trimmed.slice(7).replace(/\s+/g, '');
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        parsed = JSON.parse(json);
+      } else {
+        parsed = JSON.parse(trimmed);
+      }
+    } catch (e) {
+      throw new Error('Код или файл поврежден — убедись, что он скопирован целиком (начинается с LOGIC1: или { ).');
+    }
+    const data = (isPlainObj(parsed) && parsed.app === 'logic-bstu-v1' && isPlainObj(parsed.data)) ? parsed.data : parsed;
+    return sanitizeProgress(data);
+  }
+
+  function applyImportedProgress(rawText) {
+    const incoming = decodeSyncInput(rawText);
+    if (ui.syncMode === 'replace') {
+      progress = incoming;
+      applyTheme();
+    } else {
+      progress = mergeProgress(progress, incoming);
+    }
+    saveProgress();
+    const st = calcStats();
+    closeSyncModal();
+    navigate(ui.view);
+    toast(`Прогресс загружен! Готовность: ${st.readiness}% (${st.uniqueCorrect} вопр., ${st.cardsMastered}/28 билетов)`);
+  }
+
+  function downloadProgressFile() {
+    const payload = { app: 'logic-bstu-v1', exportedAt: new Date().toISOString(), data: progress };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateTag = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `logic-progress-${dateTag}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast(`Файл logic-progress-${dateTag}.json скачан!`);
+  }
+
+  function copySyncCodeToClipboard(code, fallbackTextarea) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(() => {
+        toast('Код прогресса скопирован! Отправь его себе (например, в Telegram).');
+      }).catch(() => {
+        if (fallbackTextarea) {
+          fallbackTextarea.focus();
+          fallbackTextarea.select();
+          try { document.execCommand('copy'); toast('Код прогресса скопирован!'); } catch (e) { toast('Выдели код в поле и скопируй вручную.'); }
+        }
+      });
+    } else if (fallbackTextarea) {
+      fallbackTextarea.focus();
+      fallbackTextarea.select();
+      try { document.execCommand('copy'); toast('Код прогресса скопирован!'); } catch (e) { toast('Выдели код в поле и скопируй вручную.'); }
+    }
+  }
+
+  function openSyncModal() {
+    closeMobileMenu();
+    ui.syncError = '';
+    const bd = document.getElementById('syncModalBackdrop');
+    if (!bd) return;
+    renderSyncModal();
+    bd.classList.add('open');
+    bd.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('no-scroll');
+  }
+
+  function closeSyncModal() {
+    const bd = document.getElementById('syncModalBackdrop');
+    if (!bd) return;
+    bd.classList.remove('open');
+    bd.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('no-scroll');
+  }
+
+  function renderSyncModal() {
+    const body = document.getElementById('syncModalBody');
+    if (!body) return;
+    const st = calcStats();
+    const syncCode = encodeSyncCode(progress);
+
+    body.innerHTML = `
+      <div class="callout accent">
+        <div class="callout-title">Текущий прогресс на этом устройстве</div>
+        <div style="font-size: 13px;">
+          Готовность: <strong>${st.readiness}%</strong> · Вопросов: <strong>${st.uniqueCorrect}</strong> · Билетов: <strong>${st.cardsMastered}/28</strong> · План: <strong>${st.planDoneCount}/${st.allPlanTasks}</strong> · Ошибок: <strong>${st.mistakeCount}</strong>
+        </div>
+      </div>
+
+      <div class="stack" style="gap: 10px;">
+        <div>
+          <h3 class="card-title" style="font-size: 15px;">1. Экспорт (забрать прогресс отсюда)</h3>
+          <p class="card-desc">Самый быстрый способ перекинуть с телефона на ПК — скопировать код и отправить себе в Telegram / Избранное, либо скачать файл <code>.json</code>.</p>
+        </div>
+        <textarea class="sync-textarea" id="syncExportArea" readonly>${syncCode}</textarea>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" id="copySyncCodeBtn">${ico('copy', 14)} Скопировать код</button>
+          <button class="btn btn-sm" id="downloadSyncFileBtn">${ico('download', 14)} Скачать файл (.json)</button>
+        </div>
+      </div>
+
+      <div class="stack" style="border-top: 1px solid var(--border); padding-top: 14px; gap: 10px;">
+        <div>
+          <h3 class="card-title" style="font-size: 15px;">2. Импорт (загрузить прогресс сюда)</h3>
+          <p class="card-desc">Выбери режим, затем вставь код <code>LOGIC1:...</code> или открой ранее скачанный файл <code>.json</code>.</p>
+        </div>
+
+        <div class="sync-mode-group">
+          <label class="sync-mode-opt ${ui.syncMode === 'merge' ? 'active' : ''}">
+            <input type="radio" name="syncMode" value="merge" ${ui.syncMode === 'merge' ? 'checked' : ''} />
+            <div>
+              <strong>Объединить</strong>
+              <div style="color: var(--ink-secondary); font-size: 11.5px;">Сохранит достижения с обоих устройств (лучшие баллы и выученные билеты).</div>
+            </div>
+          </label>
+          <label class="sync-mode-opt ${ui.syncMode === 'replace' ? 'active' : ''}">
+            <input type="radio" name="syncMode" value="replace" ${ui.syncMode === 'replace' ? 'checked' : ''} />
+            <div>
+              <strong>Заменить полностью</strong>
+              <div style="color: var(--ink-secondary); font-size: 11.5px;">Точная копия с другого устройства (перезапишет локальный прогресс).</div>
+            </div>
+          </label>
+        </div>
+
+        <textarea class="sync-textarea" id="syncImportArea" placeholder="Вставь сюда код LOGIC1:... или содержимое JSON-файла"></textarea>
+
+        ${ui.syncError ? `<div class="callout danger" style="padding: 10px 12px; font-size: 13px;">${ico('warn', 14)} ${ui.syncError}</div>` : ''}
+
+        <div class="row">
+          <button class="btn btn-success btn-sm" id="applySyncCodeBtn">${ico('check', 14)} Применить код</button>
+          <button class="btn btn-soft btn-sm" id="pickSyncFileBtn">${ico('upload', 14)} Загрузить из файла (.json)</button>
+          <input type="file" id="syncFileInput" accept=".json,.txt,application/json,text/plain" style="display: none;" />
+        </div>
+      </div>
+    `;
+
+    const expArea = body.querySelector('#syncExportArea');
+    expArea.onclick = () => expArea.select();
+    body.querySelector('#copySyncCodeBtn').onclick = () => copySyncCodeToClipboard(syncCode, expArea);
+    body.querySelector('#downloadSyncFileBtn').onclick = downloadProgressFile;
+
+    body.querySelectorAll('input[name="syncMode"]').forEach(r => {
+      r.onchange = () => {
+        ui.syncMode = r.value;
+        const val = body.querySelector('#syncImportArea').value;
+        renderSyncModal();
+        const ni = body.querySelector('#syncImportArea');
+        if (ni) ni.value = val;
+      };
+    });
+
+    body.querySelector('#applySyncCodeBtn').onclick = () => {
+      const val = body.querySelector('#syncImportArea').value;
+      try {
+        applyImportedProgress(val);
+      } catch (err) {
+        ui.syncError = err.message;
+        renderSyncModal();
+        const ni = body.querySelector('#syncImportArea');
+        if (ni) ni.value = val;
+      }
+    };
+
+    const fileInp = body.querySelector('#syncFileInput');
+    body.querySelector('#pickSyncFileBtn').onclick = () => fileInp.click();
+    fileInp.onchange = () => {
+      const file = fileInp.files && fileInp.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          applyImportedProgress(String(reader.result || ''));
+        } catch (err) {
+          ui.syncError = err.message;
+          renderSyncModal();
+        }
+      };
+      reader.onerror = () => {
+        ui.syncError = 'Не удалось прочитать файл.';
+        renderSyncModal();
+      };
+      reader.readAsText(file, 'utf-8');
+    };
+  }
+
   // ---------- GLOBAL KEYBOARD SHORTCUTS ----------
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const bd = document.getElementById('syncModalBackdrop');
+      if (bd && bd.classList.contains('open')) {
+        closeSyncModal();
+        return;
+      }
+    }
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
 
     // Active quiz hotkeys: 1-4 select option, Enter advances
@@ -1381,6 +1711,17 @@
       document.body.classList.toggle('no-scroll', open);
     };
     document.getElementById('sidebarOverlay').onclick = closeMobileMenu;
+
+    document.getElementById('openSyncModalBtn').onclick = openSyncModal;
+    const closeSyncBtn = document.getElementById('closeSyncModalBtn');
+    if (closeSyncBtn) {
+      closeSyncBtn.innerHTML = ico('cross', 16);
+      closeSyncBtn.onclick = closeSyncModal;
+    }
+    const syncBd = document.getElementById('syncModalBackdrop');
+    if (syncBd) {
+      syncBd.onclick = (e) => { if (e.target === syncBd) closeSyncModal(); };
+    }
 
     document.getElementById('resetProgressBtn').onclick = () => {
       if (confirm('Сбросить весь сохраненный прогресс (план, тесты, ошибки, билеты)?')) {

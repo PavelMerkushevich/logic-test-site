@@ -113,6 +113,10 @@
             <div class="progress-fill" id="sidebarReadinessBar" style="width: 0%"></div>
           </div>
         </div>
+        <button class="btn btn-sm btn-soft sidebar-sync-btn" id="openSyncModalBtn">
+          <span data-icon="sync" data-icon-size="14"></span>
+          <span>Перенос / Бэкап</span>
+        </button>
         <button class="btn-ghost-xs" id="resetProgressBtn" title="Сбросить весь сохраненный прогресс">Сбросить прогресс</button>
       </div>
     </aside>
@@ -154,6 +158,20 @@
         <span class="bnav-label">Билеты</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Sync / Export / Import Progress Modal -->
+  <div class="modal-backdrop" id="syncModalBackdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+      <div class="modal-head">
+        <div>
+          <div class="page-kicker">Телефон ↔ ПК · 100% офлайн</div>
+          <h2 class="card-title" id="syncModalTitle" style="font-size: 18px;">Экспорт и импорт прогресса</h2>
+        </div>
+        <button class="icon-btn" id="closeSyncModalBtn" aria-label="Закрыть"></button>
+      </div>
+      <div class="modal-body" id="syncModalBody"></div>
+    </div>
   </div>
 
   <!-- Toast container -->

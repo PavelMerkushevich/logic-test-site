@@ -58,7 +58,11 @@ window.LOGIC_SYM = (function () {
     brain: '<path d="M9.5 2a3.5 3.5 0 0 0-3.5 3.5v1A3 3 0 0 0 4 9.5a3 3 0 0 0 1.2 2.4A3.5 3.5 0 0 0 7.5 18H9v4h6v-4h1.5a3.5 3.5 0 0 0 2.3-6.1A3 3 0 0 0 20 9.5a3 3 0 0 0-2-2.8V5.5A3.5 3.5 0 0 0 14.5 2 3.4 3.4 0 0 0 12 3.1 3.4 3.4 0 0 0 9.5 2z"/>',
     puzzle: '<path d="M19.4 13H17v-2a2 2 0 0 0-2-2h-2V6.6a2.1 2.1 0 1 0-2 0V9H9a2 2 0 0 0-2 2v2H4.6a2.1 2.1 0 1 0 0 2H7v2a2 2 0 0 0 2 2h2v-2.4a2.1 2.1 0 1 1 2 0V19h2a2 2 0 0 0 2-2v-2h2.4a2.1 2.1 0 1 0 0-2z"/>',
     speak: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-    sparkle: '<path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>'
+    sparkle: '<path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>',
+    sync: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+    upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
   };
 
   function icon(name, size) {
