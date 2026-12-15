@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="55%" stop-color="#3730A3"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="28%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded academic badge -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#glow)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+
+  <!-- Subtle intersecting Euler circles -->
+  <circle cx="24" cy="34" r="14.5" fill="#FFFFFF" fill-opacity="0.06" stroke="#C7D2FE" stroke-opacity="0.34" stroke-width="1.8"/>
+  <circle cx="40" cy="34" r="14.5" fill="#FFFFFF" fill-opacity="0.06" stroke="#C7D2FE" stroke-opacity="0.34" stroke-width="1.8"/>
+
+  <!-- Geometric Universal Quantifier ∀ -->
+  <path d="M16 17 L32 49 L48 17 M22 29 H42" fill="none" stroke="#FFFFFF" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Emerald truth/mastery dot -->
+  <circle cx="32" cy="18.5" r="3.8" fill="#34D399"/>
+</svg>
