@@ -121,6 +121,7 @@
 
   function getSourceBadge(q) {
     if (q.isAI) return `<span class="tag ai">${ico('sparkle', 12)} Генерация ИИ</span>`;
+    if (q.pack && q.pack.startsWith('att')) return `<span class="tag warning">Аттестация · Фото</span>`;
     if (q.pack && q.pack.startsWith('var')) return `<span class="tag success">Фото зачета</span>`;
     return `<span class="tag info">ЭУМК Варич</span>`;
   }
@@ -287,7 +288,7 @@
             <div class="page-kicker">БрГТУ · Кафедра гуманитарных наук · Курс В.Н. Варич</div>
             <h1 class="page-title">Подготовка к зачету по логике на максимум за 3 дня</h1>
             <p class="page-subtitle">
-              Внутри — <strong>${st.totalQuestions} проверенных вопросов</strong>: 3 подлинных варианта с фото (75), 8 тестов ЭУМК (120) + <strong>7 пакетов генерации ИИ (180)</strong>, а также 5 лабораторий и 28 билетов к зачету.
+              Внутри — <strong>${st.totalQuestions} проверенных вопросов</strong>: 3 варианта зачета с фото (75), 4 варианта аттестации с фото (80), 8 тестов ЭУМК (120) + <strong>7 пакетов генерации ИИ (180)</strong>, а также 5 лабораторий и 28 билетов к зачету.
             </p>
             <div class="row hero-actions" style="margin-top: 16px;">
               <button class="btn btn-primary" data-go="plan">Открыть план на 3 дня →</button>
@@ -594,6 +595,7 @@
     }
 
     const realPacks = DATA.TEST_PACKS.filter(p => p.id.startsWith('var'));
+    const attPacks = DATA.TEST_PACKS.filter(p => p.id.startsWith('att'));
     const eumkPacks = DATA.TEST_PACKS.filter(p => p.id.startsWith('eumk'));
     const aiPacks = DATA.TEST_PACKS.filter(p => p.isAI);
     const officialCount = DATA.ALL_QUESTIONS.filter(q => !q.isAI).length;
@@ -617,6 +619,13 @@
           </div>
         </div>
 
+        <div>
+          <h2 class="card-title" style="margin-bottom: 12px;">2. Аттестация — все 4 варианта (с фото · 80 вопр.)</h2>
+          <div class="grid-4">
+            ${attPacks.map(p => renderPackCard(p)).join('')}
+          </div>
+        </div>
+
         <div class="ai-section-box">
           <div class="card-header" style="margin-bottom: 14px;">
             <div>
@@ -624,7 +633,7 @@
                 <span class="tag ai">${ico('sparkle', 13)} Генерация ИИ · ${aiCount} вопросов</span>
                 <span class="tag">На базе ЭУМК и методички В.Н. Варич</span>
               </div>
-              <h2 class="card-title">2. Дополнительные варианты и интенсивы (сгенерировано ИИ)</h2>
+              <h2 class="card-title">3. Дополнительные варианты и интенсивы (сгенерировано ИИ)</h2>
               <p class="card-desc">3 полных экзаменационных варианта по 25-слотовой матрице + 3 тематических интенсива + пакет ловушек. Отлично для набивки скорости, при этом ты всегда видишь, что это ИИ-генерация.</p>
             </div>
           </div>
@@ -659,7 +668,7 @@
         </div>
 
         <div>
-          <h2 class="card-title" style="margin-bottom: 12px;">3. 8 официальных тестов из ЭУМК В.Н. Варич (120 вопр.)</h2>
+          <h2 class="card-title" style="margin-bottom: 12px;">4. 8 официальных тестов из ЭУМК В.Н. Варич (120 вопр.)</h2>
           <div class="grid-4">
             ${eumkPacks.map(p => renderPackCard(p)).join('')}
           </div>
@@ -686,9 +695,10 @@
 
   function renderPackCard(p) {
     const best = progress.packBest[p.id];
-    const cardCls = p.isAI ? 'ai-card' : (p.featured ? 'featured' : '');
-    const badgeCls = p.isAI ? 'ai' : (p.featured ? 'accent' : '');
+    const cardCls = p.isAI ? 'ai-card' : (p.attestation ? 'att-card' : (p.featured ? 'featured' : ''));
+    const badgeCls = p.isAI ? 'ai' : (p.attestation ? 'warning' : (p.featured ? 'accent' : ''));
     const primaryBtnCls = p.isAI ? 'btn-ai' : 'btn-primary';
+    const examBtnLabel = p.attestation ? `Таймер (${p.examMinutes}м)` : `Зачет (${p.examMinutes}м)`;
     return `
       <div class="test-pack-card ${cardCls}">
         <div>
@@ -701,7 +711,7 @@
         </div>
         <div class="row">
           <button class="btn ${primaryBtnCls} btn-sm" data-start-pack="${p.id}" data-mode="train">Обучение</button>
-          <button class="btn btn-sm" data-start-pack="${p.id}" data-mode="exam">Зачет (${p.examMinutes}м)</button>
+          <button class="btn btn-sm" data-start-pack="${p.id}" data-mode="exam">${examBtnLabel}</button>
         </div>
       </div>
     `;

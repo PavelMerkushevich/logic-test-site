@@ -816,6 +816,16 @@ button, input, select {
 .tag.info { background: var(--info-soft); color: var(--info); border-color: var(--info-border); }
 .tag.ai { background: var(--ai-soft); color: var(--ai); border-color: var(--ai-border); }
 
+.test-pack-card.att-card {
+  border: 1.5px solid var(--warning-border);
+  border-left: 4px solid var(--warning);
+  background: linear-gradient(180deg, var(--warning-soft) 0%, var(--bg-elevated) 44%);
+}
+
+.test-pack-card.att-card:hover {
+  border-color: var(--warning);
+}
+
 .test-pack-card.ai-card {
   border: 1.5px dashed var(--ai-border);
   border-left: 4px solid var(--ai);
