@@ -816,6 +816,23 @@ button, input, select {
 .tag.info { background: var(--info-soft); color: var(--info); border-color: var(--info-border); }
 .tag.ai { background: var(--ai-soft); color: var(--ai); border-color: var(--ai-border); }
 
+.new-exam-section-box {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--success-border);
+  background: linear-gradient(180deg, var(--success-soft) 0%, var(--bg-elevated) 55%);
+}
+
+.test-pack-card.new-exam-card {
+  border: 1.5px solid var(--success-border);
+  border-left: 4px solid var(--success);
+  background: var(--bg-elevated);
+}
+
+.test-pack-card.new-exam-card:hover {
+  border-color: var(--success);
+}
+
 .test-pack-card.att-card {
   border: 1.5px solid var(--warning-border);
   border-left: 4px solid var(--warning);
@@ -824,6 +841,140 @@ button, input, select {
 
 .test-pack-card.att-card:hover {
   border-color: var(--warning);
+}
+
+/* Open Written Question UI (#26-30 New Exam) */
+.open-answer-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.open-input,
+.open-textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-subtle);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.open-input.mono {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.02em;
+}
+
+.open-textarea {
+  resize: vertical;
+  min-height: 106px;
+}
+
+.open-input:focus,
+.open-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.open-input:disabled,
+.open-textarea:disabled {
+  opacity: 0.85;
+  cursor: default;
+}
+
+.formula-live-preview {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.formula-live-preview strong {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.sym-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sym-toolbar-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-right: 4px;
+}
+
+.sym-key {
+  min-width: 38px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.sym-key:hover:not(:disabled) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sym-key:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.open-canonical-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--success-border);
+  background: var(--success-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.open-canonical-text {
+  font-size: 14.5px;
+  line-height: 1.55;
+  white-space: pre-line;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.open-checklist {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .test-pack-card.ai-card {

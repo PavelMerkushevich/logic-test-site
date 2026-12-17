@@ -105,9 +105,104 @@
     };
   }
 
-  function isAnswerCorrect(q, chosenIdx) {
-    if (Array.isArray(q.acceptedAnswers)) return q.acceptedAnswers.includes(chosenIdx);
-    return q.answer === chosenIdx;
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function normalizeTerm(str) {
+    return String(str == null ? '' : str)
+      .trim()
+      .toLowerCase()
+      .replace(/ё/g, 'е')
+      .replace(/[.,!?;:«»"()\-–—]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function normalizeFormula(str) {
+    let s = String(str == null ? '' : str)
+      .replace(/\s+v\s+/gi, '∨')
+      .replace(/<=>|<->|≡/g, '↔')
+      .replace(/=>|->/g, '→')
+      .replace(/&&|&|\^|\*/g, '∧')
+      .replace(/∨̲/g, '#')
+      .replace(/\|\||\|/g, '∨')
+      .replace(/!|~|-|−/g, '¬')
+      .replace(/\s+/g, '');
+
+    // Map single-letter variables in order of appearance to p, q, r, s, t
+    const varOrder = ['p', 'q', 'r', 's', 't', 'u'];
+    const map = {};
+    let nextIdx = 0;
+    let out = '';
+    for (const ch of s) {
+      if (/[a-zA-Zа-яА-ЯёЁ]/.test(ch)) {
+        const key = ch.toLowerCase();
+        if (!map[key]) map[key] = varOrder[nextIdx++] || key;
+        out += map[key];
+      } else {
+        out += ch;
+      }
+    }
+
+    // Strip redundant outer parentheses wrapping the entire formula
+    while (out.startsWith('(') && out.endsWith(')')) {
+      let depth = 0;
+      let wrapsAll = true;
+      for (let i = 0; i < out.length; i++) {
+        if (out[i] === '(') depth++;
+        else if (out[i] === ')') depth--;
+        if (depth === 0 && i < out.length - 1) { wrapsAll = false; break; }
+      }
+      if (wrapsAll && depth === 0) out = out.slice(1, -1);
+      else break;
+    }
+    return out;
+  }
+
+  function isAnswerCorrect(q, chosen) {
+    if (q.type === 'open') {
+      if (!chosen) return false;
+      if (q.openKind === 'free') return chosen.selfGrade === 'correct';
+      const raw = typeof chosen === 'string' ? chosen : (chosen.text || '');
+      if (!raw.trim()) return false;
+      if (q.openKind === 'formula') {
+        const nf = normalizeFormula(raw);
+        return (q.acceptedPatterns || []).some(p => normalizeFormula(p) === nf);
+      }
+      const nt = normalizeTerm(raw);
+      return (q.acceptedPatterns || []).some(p => normalizeTerm(p) === nt);
+    }
+    if (Array.isArray(q.acceptedAnswers)) return q.acceptedAnswers.includes(chosen);
+    return q.answer === chosen;
+  }
+
+  function isQuestionAnswered(q, ans, mode) {
+    if (q.type === 'open') {
+      if (!ans) return false;
+      if (mode === 'exam') return typeof ans.text === 'string' && ans.text.trim().length > 0;
+      if (q.openKind === 'free') return ans.selfGrade === 'correct' || ans.selfGrade === 'wrong';
+      return Boolean(ans.checked);
+    }
+    return ans !== undefined;
+  }
+
+  function formatCorrectAnswer(q) {
+    if (q.type === 'open') return escapeHtml(q.canonical || '').replace(/\n/g, '<br>');
+    if (Array.isArray(q.acceptedAnswers)) return q.acceptedAnswers.map(i => q.options[i]).join(' / ');
+    return q.options[q.answer];
+  }
+
+  function formatUserAnswer(q, chosen) {
+    if (q.type === 'open') {
+      const txt = chosen && typeof chosen.text === 'string' ? chosen.text.trim() : '';
+      return txt ? escapeHtml(txt).replace(/\n/g, '<br>') : 'Не дан';
+    }
+    return chosen !== undefined ? q.options[chosen] : 'Не дан';
   }
 
   function shuffle(arr) {
@@ -121,8 +216,9 @@
 
   function getSourceBadge(q) {
     if (q.isAI) return `<span class="tag ai">${ico('sparkle', 12)} Генерация ИИ</span>`;
+    if (q.pack && q.pack.startsWith('nz')) return `<span class="tag success">Новый зачет · Фото</span>`;
     if (q.pack && q.pack.startsWith('att')) return `<span class="tag warning">Аттестация · Фото</span>`;
-    if (q.pack && q.pack.startsWith('var')) return `<span class="tag success">Фото зачета</span>`;
+    if (q.pack && q.pack.startsWith('var')) return `<span class="tag accent">Зачет · Фото</span>`;
     return `<span class="tag info">ЭУМК Варич</span>`;
   }
 
@@ -133,7 +229,7 @@
   }
 
   function generateBlueprintExam(source) {
-    const base = filterBySource(DATA.ALL_QUESTIONS, source || 'all');
+    const base = filterBySource(DATA.ALL_QUESTIONS, source || 'all').filter(q => q.type !== 'open');
     const selected = [];
     const usedIds = new Set();
     for (let slot = 1; slot <= 25; slot++) {
@@ -288,7 +384,7 @@
             <div class="page-kicker">БрГТУ · Кафедра гуманитарных наук · Курс В.Н. Варич</div>
             <h1 class="page-title">Подготовка к зачету по логике на максимум за 3 дня</h1>
             <p class="page-subtitle">
-              Внутри — <strong>${st.totalQuestions} проверенных вопросов</strong>: 3 варианта зачета с фото (75), 4 варианта аттестации с фото (80), 8 тестов ЭУМК (120) + <strong>7 пакетов генерации ИИ (180)</strong>, а также 5 лабораторий и 28 билетов к зачету.
+              Внутри — <strong>${st.totalQuestions} проверенных вопросов</strong>: <strong>Новый зачет</strong> (3 варианта с письменной частью, 89), старый зачет (75), 4 аттестации (80), 8 тестов ЭУМК (120) + <strong>7 пакетов генерации ИИ (180)</strong>, а также 5 лабораторий и 28 билетов.
             </p>
             <div class="row hero-actions" style="margin-top: 16px;">
               <button class="btn btn-primary" data-go="plan">Открыть план на 3 дня →</button>
@@ -548,42 +644,61 @@
     renderTests();
   }
 
-  function finishQuiz() {
-    if (!ui.quiz || ui.quiz.finished) return;
-    stopQuizTimer();
-    ui.quiz.finished = true;
-
+  function syncFinishedQuizStats() {
+    const qz = ui.quiz;
+    if (!qz || !qz.finished) return;
     let correctCount = 0;
-    ui.quiz.questions.forEach((q, i) => {
-      const chosen = ui.quiz.answers[i];
-      const ok = chosen !== undefined && isAnswerCorrect(q, chosen);
+    qz.questions.forEach((q, i) => {
+      const chosen = qz.answers[i];
+      if (q.type === 'open' && q.openKind === 'free' && (!chosen || !chosen.selfGrade)) {
+        // Pending self-grade in exam mode — do not add to mistakes until graded
+        return;
+      }
+      const ok = isAnswerCorrect(q, chosen);
       if (ok) {
         correctCount++;
         progress.answeredCorrect[q.id] = true;
-        if (ui.quiz.mode === 'mistakes' && progress.mistakes[q.id]) {
+        if (qz.mode === 'mistakes' && progress.mistakes[q.id]) {
           delete progress.mistakes[q.id];
         }
-      } else {
-        progress.mistakes[q.id] = (progress.mistakes[q.id] || 0) + 1;
+      } else if (!qz._mistakesLogged || q.openKind === 'free') {
+        if (!qz._mistakesLogged) {
+          progress.mistakes[q.id] = (progress.mistakes[q.id] || 0) + 1;
+        }
       }
     });
+    qz._mistakesLogged = true;
 
-    const total = ui.quiz.questions.length;
+    const total = qz.questions.length;
     const pct = Math.round((correctCount / total) * 100);
-    const prevBest = progress.packBest[ui.quiz.packId];
+    const prevBest = progress.packBest[qz.packId];
     if (!prevBest || pct >= prevBest.pct) {
-      progress.packBest[ui.quiz.packId] = { score: correctCount, total, pct };
+      progress.packBest[qz.packId] = { score: correctCount, total, pct };
     }
-    progress.history.unshift({
-      title: ui.quiz.title,
+    const entry = {
+      title: qz.title,
       score: correctCount,
       total,
       pct,
       grade: calcBelarusGrade(pct),
-      date: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
-    });
-    progress.history = progress.history.slice(0, 12);
+      date: qz._finishDate || new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+    };
+    qz._finishDate = entry.date;
+    if (!qz._historyAdded) {
+      progress.history.unshift(entry);
+      progress.history = progress.history.slice(0, 12);
+      qz._historyAdded = true;
+    } else if (progress.history.length > 0) {
+      progress.history[0] = entry;
+    }
     saveProgress();
+  }
+
+  function finishQuiz() {
+    if (!ui.quiz || ui.quiz.finished) return;
+    stopQuizTimer();
+    ui.quiz.finished = true;
+    syncFinishedQuizStats();
     renderTests();
   }
 
@@ -594,10 +709,12 @@
       return;
     }
 
+    const newExamPacks = DATA.TEST_PACKS.filter(p => p.id.startsWith('nz'));
     const realPacks = DATA.TEST_PACKS.filter(p => p.id.startsWith('var'));
     const attPacks = DATA.TEST_PACKS.filter(p => p.id.startsWith('att'));
     const eumkPacks = DATA.TEST_PACKS.filter(p => p.id.startsWith('eumk'));
     const aiPacks = DATA.TEST_PACKS.filter(p => p.isAI);
+    const newExamCount = DATA.ALL_QUESTIONS.filter(q => q.pack && q.pack.startsWith('nz')).length;
     const officialCount = DATA.ALL_QUESTIONS.filter(q => !q.isAI).length;
     const aiCount = DATA.ALL_QUESTIONS.filter(q => q.isAI).length;
 
@@ -612,15 +729,31 @@
           <button class="btn btn-primary" id="launchGeneratorBtn">${ico('plan', 15)} Новый вариант по матрице (25 вопр.)</button>
         </div>
 
+        <div class="new-exam-section-box">
+          <div class="card-header" style="margin-bottom: 14px;">
+            <div>
+              <div class="row" style="margin-bottom: 4px;">
+                <span class="tag success">Новый зачет · 30 заданий · ${newExamCount} вопр.</span>
+                <span class="tag">25 тестов + 5 письменных заданий (№26–30)</span>
+              </div>
+              <h2 class="card-title">1. Новый зачет (с фото · Варианты 1, 2, 4)</h2>
+              <p class="card-desc">Актуальный формат с открытой письменной частью: запись логических формул с клавиатурой символов (№26), составление силлогизма по модусу с самопроверкой по эталону (№27) и 3 термина одним словом (№28–30). В Варианте 4 вопрос №1 был обрезан на фото — доступны №2–30.</p>
+            </div>
+          </div>
+          <div class="grid-3">
+            ${newExamPacks.map(p => renderPackCard(p)).join('')}
+          </div>
+        </div>
+
         <div>
-          <h2 class="card-title" style="margin-bottom: 12px;">1. Подлинные варианты с зачета (с фото из папки исходники · 75 вопр.)</h2>
+          <h2 class="card-title" style="margin-bottom: 12px;">2. Подлинные варианты с зачета (прежний формат · с фото · 75 вопр.)</h2>
           <div class="grid-3">
             ${realPacks.map(p => renderPackCard(p)).join('')}
           </div>
         </div>
 
         <div>
-          <h2 class="card-title" style="margin-bottom: 12px;">2. Аттестация — все 4 варианта (с фото · 80 вопр.)</h2>
+          <h2 class="card-title" style="margin-bottom: 12px;">3. Аттестация — все 4 варианта (с фото · 80 вопр.)</h2>
           <div class="grid-4">
             ${attPacks.map(p => renderPackCard(p)).join('')}
           </div>
@@ -633,7 +766,7 @@
                 <span class="tag ai">${ico('sparkle', 13)} Генерация ИИ · ${aiCount} вопросов</span>
                 <span class="tag">На базе ЭУМК и методички В.Н. Варич</span>
               </div>
-              <h2 class="card-title">3. Дополнительные варианты и интенсивы (сгенерировано ИИ)</h2>
+              <h2 class="card-title">4. Дополнительные варианты и интенсивы (сгенерировано ИИ)</h2>
               <p class="card-desc">3 полных экзаменационных варианта по 25-слотовой матрице + 3 тематических интенсива + пакет ловушек. Отлично для набивки скорости, при этом ты всегда видишь, что это ИИ-генерация.</p>
             </div>
           </div>
@@ -668,7 +801,7 @@
         </div>
 
         <div>
-          <h2 class="card-title" style="margin-bottom: 12px;">4. 8 официальных тестов из ЭУМК В.Н. Варич (120 вопр.)</h2>
+          <h2 class="card-title" style="margin-bottom: 12px;">5. 8 официальных тестов из ЭУМК В.Н. Варич (120 вопр.)</h2>
           <div class="grid-4">
             ${eumkPacks.map(p => renderPackCard(p)).join('')}
           </div>
@@ -695,9 +828,9 @@
 
   function renderPackCard(p) {
     const best = progress.packBest[p.id];
-    const cardCls = p.isAI ? 'ai-card' : (p.attestation ? 'att-card' : (p.featured ? 'featured' : ''));
-    const badgeCls = p.isAI ? 'ai' : (p.attestation ? 'warning' : (p.featured ? 'accent' : ''));
-    const primaryBtnCls = p.isAI ? 'btn-ai' : 'btn-primary';
+    const cardCls = p.isAI ? 'ai-card' : (p.newExam ? 'new-exam-card' : (p.attestation ? 'att-card' : (p.featured ? 'featured' : '')));
+    const badgeCls = p.isAI ? 'ai' : (p.newExam ? 'success' : (p.attestation ? 'warning' : (p.featured ? 'accent' : '')));
+    const primaryBtnCls = p.isAI ? 'btn-ai' : (p.newExam ? 'btn-success' : 'btn-primary');
     const examBtnLabel = p.attestation ? `Таймер (${p.examMinutes}м)` : `Зачет (${p.examMinutes}м)`;
     return `
       <div class="test-pack-card ${cardCls}">
@@ -722,13 +855,15 @@
     if (qz.finished) {
       let correctCount = 0;
       qz.questions.forEach((q, i) => {
-        if (qz.answers[i] !== undefined && isAnswerCorrect(q, qz.answers[i])) correctCount++;
+        if (isAnswerCorrect(q, qz.answers[i])) correctCount++;
       });
       const total = qz.questions.length;
       const pct = Math.round((correctCount / total) * 100);
       const grade = calcBelarusGrade(pct);
+      const freeItems = qz.questions.map((q, i) => ({ q, i, chosen: qz.answers[i] }))
+        .filter(x => x.q.type === 'open' && x.q.openKind === 'free');
       const wrongItems = qz.questions.map((q, i) => ({ q, i, chosen: qz.answers[i] }))
-        .filter(x => x.chosen === undefined || !isAnswerCorrect(x.q, x.chosen));
+        .filter(x => !(x.q.type === 'open' && x.q.openKind === 'free' && (!x.chosen || !x.chosen.selfGrade)) && !isAnswerCorrect(x.q, x.chosen));
 
       el.innerHTML = `
         <div class="quiz-shell stack">
@@ -754,10 +889,42 @@
                 <div class="stat-value">${grade} / 10</div>
               </div>
               <div class="callout">
-                <div class="stat-label">Ошибок добавлено в Банк</div>
+                <div class="stat-label">Ошибок в протоколе</div>
                 <div class="stat-value">${wrongItems.length}</div>
               </div>
             </div>
+
+            ${freeItems.length > 0 ? `
+              <div class="stack" style="gap: 12px; margin-bottom: 18px;">
+                <h3 class="card-title">Самопроверка письменного силлогизма (${freeItems.length})</h3>
+                ${freeItems.map(item => {
+                  const sg = item.chosen && item.chosen.selfGrade;
+                  return `
+                    <div class="callout ${sg === 'correct' ? 'success' : sg === 'wrong' ? 'danger' : 'warning'}">
+                      <div class="row" style="justify-content: space-between; margin-bottom: 6px;">
+                        <span class="tag mono">Задание №${item.q.slot} · Письменное</span>
+                        <span class="tag ${sg === 'correct' ? 'success' : sg === 'wrong' ? 'danger' : 'warning'}">
+                          ${sg === 'correct' ? 'Зачтено' : sg === 'wrong' ? 'Не зачтено' : 'Нужна самопроверка'}
+                        </span>
+                      </div>
+                      <div style="font-weight: 700; margin-bottom: 8px;">${item.q.q}</div>
+                      <div style="font-size: 13px; margin-bottom: 8px;">
+                        <strong>Твой силлогизм:</strong><br>${formatUserAnswer(item.q, item.chosen)}
+                      </div>
+                      <div class="open-canonical-box" style="margin-bottom: 10px;">
+                        <div style="font-size: 12px; font-weight: 700; color: var(--success);">Эталонный пример:</div>
+                        <div class="open-canonical-text">${formatCorrectAnswer(item.q)}</div>
+                        ${item.q.checklist ? `<ul class="open-checklist">${item.q.checklist.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
+                      </div>
+                      <div class="row">
+                        <button class="btn btn-sm ${sg === 'correct' ? 'btn-success' : ''}" data-free-grade="${item.i}" data-grade="correct">${ico('check', 14)} Зачесть (мой пример верный)</button>
+                        <button class="btn btn-sm ${sg === 'wrong' ? 'btn-danger' : ''}" data-free-grade="${item.i}" data-grade="wrong">${ico('cross', 14)} Не зачесть (в Банк ошибок)</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
 
             ${wrongItems.length === 0 ? `
               <div class="callout success">
@@ -775,10 +942,10 @@
                     </div>
                     <div style="font-weight: 700; margin-bottom: 6px;">${item.q.q}</div>
                     <div style="font-size: 13px; margin-bottom: 4px;">
-                      Твой ответ: <strong>${item.chosen !== undefined ? item.q.options[item.chosen] : 'Не дан'}</strong>
+                      Твой ответ: <strong>${formatUserAnswer(item.q, item.chosen)}</strong>
                     </div>
                     <div style="font-size: 13px; color: var(--success); margin-bottom: 6px;">
-                      Правильный ответ: <strong>${Array.isArray(item.q.acceptedAnswers) ? item.q.acceptedAnswers.map(i => item.q.options[i]).join(' / ') : item.q.options[item.q.answer]}</strong>
+                      Правильный ответ: <strong>${formatCorrectAnswer(item.q)}</strong>
                     </div>
                     <div style="font-size: 13px; color: var(--ink-secondary);">${item.q.explain}</div>
                   </div>
@@ -789,6 +956,25 @@
         </div>
       `;
 
+      el.querySelectorAll('[data-free-grade]').forEach(b => {
+        b.onclick = () => {
+          const qi = Number(b.dataset.freeGrade);
+          const gradeVal = b.dataset.grade;
+          const qq = qz.questions[qi];
+          const cur = qz.answers[qi] || { text: '' };
+          cur.selfGrade = gradeVal;
+          qz.answers[qi] = cur;
+          if (gradeVal === 'correct') {
+            progress.answeredCorrect[qq.id] = true;
+            if (progress.mistakes[qq.id]) delete progress.mistakes[qq.id];
+          } else {
+            progress.mistakes[qq.id] = (progress.mistakes[qq.id] || 0) + 1;
+          }
+          syncFinishedQuizStats();
+          renderTests();
+        };
+      });
+
       el.querySelector('#quizRetryBtn').onclick = () => startQuizSession(qz.packId, qz.mode, qz.mode === 'mistakes' ? qz.questions : null, qz.title);
       el.querySelector('#quizExitBtn').onclick = () => { stopQuizTimer(); ui.quiz = null; renderTests(); };
       return;
@@ -796,13 +982,93 @@
 
     const q = qz.questions[qz.idx];
     const chosen = qz.answers[qz.idx];
-    const showFeedback = (qz.mode === 'train' || qz.mode === 'mistakes') && chosen !== undefined;
+    const isOpen = q.type === 'open';
+    const showFeedback = (qz.mode === 'train' || qz.mode === 'mistakes') && isQuestionAnswered(q, chosen, qz.mode);
     const isBookmarked = Boolean(progress.bookmarks[q.id]);
     const letters = ['а', 'б', 'в', 'г', 'д'];
 
     const timerHtml = qz.mode === 'exam' && qz.secondsLeft !== null
       ? `<span class="quiz-timer ${qz.secondsLeft <= 120 ? 'urgent' : ''}" id="quizTimerEl">${ico('timer', 14)} ${String(Math.floor(qz.secondsLeft / 60)).padStart(2, '0')}:${String(qz.secondsLeft % 60).padStart(2, '0')}</span>`
       : `<span class="tag accent">${qz.mode === 'mistakes' ? 'Работа над ошибками' : 'Режим обучения'}</span>`;
+
+    let bodyHtml = '';
+    if (isOpen) {
+      const curText = chosen && typeof chosen.text === 'string' ? chosen.text : '';
+      const revealed = Boolean(chosen && chosen.revealed);
+      if (q.openKind === 'free') {
+        bodyHtml = `
+          <div class="open-answer-box">
+            <textarea class="open-textarea" id="openAnswerInput" placeholder="${escapeHtml(q.placeholder || 'Запиши свой силлогизм...')}" ${showFeedback ? 'disabled' : ''}>${escapeHtml(curText)}</textarea>
+            ${qz.mode === 'exam' ? `
+              <div style="font-size: 12.5px; color: var(--ink-secondary);">
+                В режиме зачета текст сохраняется автоматически — после завершения ты сверишь его с эталоном и выставишь зачет.
+              </div>
+            ` : (!revealed && !showFeedback ? `
+              <div class="row">
+                <button class="btn btn-primary btn-sm" id="revealFreeBtn">${ico('check', 14)} Показать эталон и проверить себя</button>
+              </div>
+            ` : `
+              <div class="open-canonical-box">
+                <div style="font-size: 12.5px; font-weight: 700; color: var(--success);">Эталонный силлогизм и чеклист:</div>
+                <div class="open-canonical-text">${formatCorrectAnswer(q)}</div>
+                ${q.checklist ? `<ul class="open-checklist">${q.checklist.map(c => `<li>${c}</li>`).join('')}</ul>` : ''}
+              </div>
+              ${!showFeedback ? `
+                <div class="row">
+                  <button class="btn btn-success btn-sm" id="selfGradeOkBtn">${ico('check', 14)} Мой силлогизм верный</button>
+                  <button class="btn btn-danger btn-sm" id="selfGradeBadBtn">${ico('cross', 14)} Ошибся (в Банк ошибок)</button>
+                </div>
+              ` : ''}
+            `)}
+          </div>
+        `;
+      } else {
+        const isFormula = q.openKind === 'formula';
+        const symKeys = ['∧', '∨', '∨̲', '→', '↔', '¬', '(', ')'];
+        bodyHtml = `
+          <div class="open-answer-box">
+            <input type="text" class="open-input ${isFormula ? 'mono' : ''}" id="openAnswerInput" autocomplete="off" placeholder="${escapeHtml(q.placeholder || 'Введи ответ...')}" value="${escapeHtml(curText)}" ${showFeedback ? 'disabled' : ''} />
+            ${isFormula ? `<div class="formula-live-preview" id="formulaLivePreview">${curText.trim() ? `<span>Формула:</span> <strong class="mono">${escapeHtml(curText)}</strong>` : '<span>Подсказка: вводи буквы (p, q, r или a, b, c) и нажимай знаки ниже (можно также &, ->, <->, !)</span>'}</div>` : ''}
+            ${isFormula && !showFeedback ? `
+              <div class="sym-toolbar">
+                <span class="sym-toolbar-label">Вставить знак:</span>
+                ${symKeys.map(sym => `<button type="button" class="sym-key" data-insert-sym="${sym}">${sym}</button>`).join('')}
+              </div>
+            ` : ''}
+            ${qz.mode === 'exam' ? `
+              <div style="font-size: 12.5px; color: var(--ink-secondary);">
+                ${isFormula ? 'Можно использовать любые буквы (p, q, r или a, b, c) — ответ сохраняется автоматически.' : 'Ответ сохраняется автоматически (регистр и буква ё не влияют).'}
+              </div>
+            ` : (!showFeedback ? `
+              <div class="row">
+                <button class="btn btn-primary btn-sm" id="checkOpenBtn">${ico('check', 14)} Проверить ответ</button>
+                <span style="font-size: 12px; color: var(--ink-muted);">или нажми Enter</span>
+              </div>
+            ` : '')}
+          </div>
+        `;
+      }
+    } else {
+      bodyHtml = `
+        <div class="options-list">
+          ${q.options.map((opt, oi) => {
+            let cls = '';
+            if (showFeedback) {
+              if (isAnswerCorrect(q, oi)) cls = 'correct';
+              else if (chosen === oi) cls = 'wrong';
+            } else if (chosen === oi) {
+              cls = 'selected';
+            }
+            return `
+              <button class="option-btn ${cls}" data-opt-idx="${oi}" ${showFeedback ? 'disabled' : ''}>
+                <span class="option-letter">${letters[oi]}</span>
+                <span>${opt}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
 
     el.innerHTML = `
       <div class="quiz-shell">
@@ -821,7 +1087,7 @@
           ${qz.questions.map((qq, i) => {
             const ans = qz.answers[i];
             let cls = i === qz.idx ? 'current' : '';
-            if (ans !== undefined) {
+            if (isQuestionAnswered(qq, ans, qz.mode)) {
               if (qz.mode === 'exam') cls += ' answered';
               else cls += isAnswerCorrect(qq, ans) ? ' correct' : ' wrong';
             }
@@ -832,7 +1098,7 @@
         <div class="question-card ${q.isAI ? 'is-ai-q' : ''}">
           <div class="row" style="justify-content: space-between;">
             <div class="row" style="gap: 6px;">
-              <span class="tag mono">Слот #${q.slot}</span>
+              <span class="tag mono">${isOpen ? `Письменное · №${q.slot}` : `Слот #${q.slot}`}</span>
               ${getSourceBadge(q)}
             </div>
             <button class="btn btn-sm ${isBookmarked ? 'btn-soft' : ''}" id="toggleBookmarkBtn">
@@ -842,27 +1108,12 @@
 
           <div class="question-text">${q.q}</div>
 
-          <div class="options-list">
-            ${q.options.map((opt, oi) => {
-              let cls = '';
-              if (showFeedback) {
-                if (isAnswerCorrect(q, oi)) cls = 'correct';
-                else if (chosen === oi) cls = 'wrong';
-              } else if (chosen === oi) {
-                cls = 'selected';
-              }
-              return `
-                <button class="option-btn ${cls}" data-opt-idx="${oi}" ${showFeedback ? 'disabled' : ''}>
-                  <span class="option-letter">${letters[oi]}</span>
-                  <span>${opt}</span>
-                </button>
-              `;
-            }).join('')}
-          </div>
+          ${bodyHtml}
 
           ${showFeedback ? `
             <div class="explanation-box ${isAnswerCorrect(q, chosen) ? 'correct' : 'wrong'}">
               <strong>${isAnswerCorrect(q, chosen) ? `${ico('check', 15)} Верно!` : `${ico('cross', 15)} Ошибка! Вопрос добавлен в Банк ошибок.`}</strong>
+              ${isOpen && q.openKind !== 'free' ? `<div style="margin-top: 5px;">Эталонный ответ: <strong class="mono">${formatCorrectAnswer(q)}</strong></div>` : ''}
               <div style="margin-top: 5px;">${q.explain}</div>
             </div>
           ` : ''}
@@ -870,7 +1121,7 @@
           <div class="quiz-nav-bar">
             <button class="btn btn-sm" id="quizPrevBtn" ${qz.idx === 0 ? 'disabled' : ''}>← Назад</button>
             <div class="row" style="justify-content: flex-end; flex: 1;">
-              <span style="font-size: 11.5px; color: var(--ink-muted);" class="mono keyboard-hint">Клавиши: 1–${q.options.length}, Enter</span>
+              <span style="font-size: 11.5px; color: var(--ink-muted);" class="mono keyboard-hint">${isOpen ? 'Письменный ввод' : `Клавиши: 1–${q.options.length}, Enter`}</span>
               ${qz.idx < qz.questions.length - 1
                 ? `<button class="btn btn-primary btn-sm" id="quizNextBtn">Дальше →</button>`
                 : `<button class="btn btn-success btn-sm" id="quizFinishBtn">Завершить и проверить ${ico('check', 14)}</button>`
@@ -892,6 +1143,63 @@
     el.querySelectorAll('[data-opt-idx]').forEach(b => {
       b.onclick = () => selectQuizOption(Number(b.dataset.optIdx));
     });
+
+    if (isOpen) {
+      const inp = el.querySelector('#openAnswerInput');
+      if (inp) {
+        inp.oninput = () => {
+          const prev = qz.answers[qz.idx] || {};
+          qz.answers[qz.idx] = { ...prev, text: inp.value };
+          const fp = el.querySelector('#formulaLivePreview');
+          if (fp) {
+            fp.innerHTML = inp.value.trim()
+              ? `<span>Формула:</span> <strong class="mono">${escapeHtml(inp.value)}</strong>`
+              : '<span>Подсказка: вводи буквы (p, q, r или a, b, c) и нажимай знаки ниже (можно также &, ->, <->, !)</span>';
+          }
+          if (qz.mode === 'exam') {
+            const dot = el.querySelector(`[data-jump-q="${qz.idx}"]`);
+            if (dot) dot.classList.toggle('answered', inp.value.trim().length > 0);
+          }
+        };
+        if (q.openKind !== 'free' && !showFeedback && qz.mode !== 'exam') {
+          inp.onkeydown = (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              submitOpenAnswer(inp.value);
+            }
+          };
+        }
+      }
+      el.querySelectorAll('[data-insert-sym]').forEach(btn => {
+        btn.onclick = () => {
+          if (!inp || inp.disabled) return;
+          const sym = btn.dataset.insertSym;
+          const start = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
+          const end = inp.selectionEnd != null ? inp.selectionEnd : inp.value.length;
+          inp.value = inp.value.slice(0, start) + sym + inp.value.slice(end);
+          const pos = start + sym.length;
+          inp.focus();
+          inp.setSelectionRange(pos, pos);
+          inp.dispatchEvent(new Event('input'));
+        };
+      });
+      const checkBtn = el.querySelector('#checkOpenBtn');
+      if (checkBtn && inp) checkBtn.onclick = () => submitOpenAnswer(inp.value);
+
+      const revBtn = el.querySelector('#revealFreeBtn');
+      if (revBtn && inp) {
+        revBtn.onclick = () => {
+          const prev = qz.answers[qz.idx] || {};
+          qz.answers[qz.idx] = { ...prev, text: inp.value, revealed: true };
+          renderTests();
+        };
+      }
+      const okBtn = el.querySelector('#selfGradeOkBtn');
+      const badBtn = el.querySelector('#selfGradeBadBtn');
+      if (okBtn) okBtn.onclick = () => submitFreeSelfGrade('correct');
+      if (badBtn) badBtn.onclick = () => submitFreeSelfGrade('wrong');
+    }
+
     const prev = el.querySelector('#quizPrevBtn');
     const next = el.querySelector('#quizNextBtn');
     const fin = el.querySelector('#quizFinishBtn');
@@ -900,6 +1208,52 @@
     if (fin) fin.onclick = () => finishQuiz();
     const curDot = el.querySelector('.quiz-dot.current');
     if (curDot) curDot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }
+
+  function submitOpenAnswer(rawText) {
+    const qz = ui.quiz;
+    if (!qz || qz.finished) return;
+    const q = qz.questions[qz.idx];
+    if (!rawText || !rawText.trim()) {
+      toast('Сначала введи ответ в поле.');
+      return;
+    }
+    const ansObj = { text: rawText, checked: true };
+    qz.answers[qz.idx] = ansObj;
+    if (qz.mode === 'train' || qz.mode === 'mistakes') {
+      if (isAnswerCorrect(q, ansObj)) {
+        progress.answeredCorrect[q.id] = true;
+        if (qz.mode === 'mistakes' && progress.mistakes[q.id]) {
+          delete progress.mistakes[q.id];
+          toast(`Ошибка закрыта! Осталось в банке: ${Object.keys(progress.mistakes).length}`);
+        }
+      } else {
+        progress.mistakes[q.id] = (progress.mistakes[q.id] || 0) + 1;
+      }
+      saveProgress();
+    }
+    renderTests();
+  }
+
+  function submitFreeSelfGrade(gradeVal) {
+    const qz = ui.quiz;
+    if (!qz || qz.finished) return;
+    const q = qz.questions[qz.idx];
+    const prev = qz.answers[qz.idx] || { text: '' };
+    qz.answers[qz.idx] = { ...prev, revealed: true, selfGrade: gradeVal };
+    if (qz.mode === 'train' || qz.mode === 'mistakes') {
+      if (gradeVal === 'correct') {
+        progress.answeredCorrect[q.id] = true;
+        if (qz.mode === 'mistakes' && progress.mistakes[q.id]) {
+          delete progress.mistakes[q.id];
+          toast(`Ошибка закрыта! Осталось в банке: ${Object.keys(progress.mistakes).length}`);
+        }
+      } else {
+        progress.mistakes[q.id] = (progress.mistakes[q.id] || 0) + 1;
+      }
+      saveProgress();
+    }
+    renderTests();
   }
 
   function selectQuizOption(optIdx) {
@@ -966,7 +1320,7 @@
                     <button class="btn btn-sm" data-remove-mistake="${q.id}">Убрать</button>
                   </div>
                   <div style="font-weight: 700; margin-bottom: 4px;">${q.q}</div>
-                  <div style="font-size: 13px; color: var(--success); margin-bottom: 4px;">Правильный ответ: <strong>${Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers.map(i => q.options[i]).join(' / ') : q.options[q.answer]}</strong></div>
+                  <div style="font-size: 13px; color: var(--success); margin-bottom: 4px;">Правильный ответ: <strong>${formatCorrectAnswer(q)}</strong></div>
                   <div style="font-size: 13px; color: var(--ink-secondary);">${q.explain}</div>
                 </div>
               `).join('')}
@@ -988,7 +1342,7 @@
                     <button class="btn btn-sm" data-remove-bm="${q.id}">Убрать ${ico('starFilled', 13)}</button>
                   </div>
                   <div style="font-weight: 700; margin-bottom: 4px;">${q.q}</div>
-                  <div style="font-size: 13px; color: var(--success);">Ответ: <strong>${q.options[q.answer]}</strong></div>
+                  <div style="font-size: 13px; color: var(--success);">Ответ: <strong>${formatCorrectAnswer(q)}</strong></div>
                   <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 3px;">${q.explain}</div>
                 </div>
               `).join('')}
@@ -1660,7 +2014,7 @@
     // Active quiz hotkeys: 1-4 select option, Enter advances
     if (ui.view === 'tests' && ui.quiz && !ui.quiz.finished) {
       const q = ui.quiz.questions[ui.quiz.idx];
-      if (['1', '2', '3', '4', '5'].includes(e.key)) {
+      if (q.type !== 'open' && ['1', '2', '3', '4', '5'].includes(e.key)) {
         const idx = Number(e.key) - 1;
         if (idx < q.options.length) selectQuizOption(idx);
       } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
